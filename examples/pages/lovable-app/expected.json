@@ -1,0 +1,15 @@
+{
+  "url": "https://petagenda.example/",
+  "about": "App do Lovable (React com Vite) na Netlify. O HTML quase não tem conteúdo: a página é montada pelo JavaScript, e o script tem de avisar isso.",
+  "detections": {
+    "framework": ["lovable", "vite"],
+    "hosting": ["netlify"],
+    "backend": [],
+    "payment": [],
+    "auth": [],
+    "analytics": [],
+    "sections": [],
+    "legal": []
+  },
+  "warnings": ["built in the browser"]
+}

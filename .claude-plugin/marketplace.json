@@ -1,0 +1,14 @@
+{
+  "name": "claude-site-builder",
+  "description": "Plugin do Claude Code para quem quer criar o próprio site: o que usar em cada parte, quanto custa e o passo a passo, da ideia ao jurídico.",
+  "owner": {
+    "name": "Gustavo Juvencio"
+  },
+  "plugins": [
+    {
+      "name": "site-builder",
+      "source": "./plugins/site-builder",
+      "description": "Entrevista ou site de referência → stack recomendada com custo, roteiro com pedidos prontos e checklist jurídico (LGPD, CDC). Projeto independente, sem vínculo com a Anthropic nem com as empresas citadas."
+    }
+  ]
+}

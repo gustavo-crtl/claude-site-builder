@@ -1,0 +1,15 @@
+{
+  "url": "https://contacerta.example/",
+  "about": "Site de serviços em WordPress na Hostinger, com formulário de contato, WhatsApp, Tag Manager e banner de cookies.",
+  "detections": {
+    "framework": ["wordpress"],
+    "hosting": ["hostinger"],
+    "backend": [],
+    "payment": [],
+    "auth": [],
+    "analytics": ["gtm"],
+    "sections": ["blog", "contact", "email-capture", "whatsapp"],
+    "legal": ["cnpj", "cookie-banner", "privacy-policy"]
+  },
+  "warnings": []
+}

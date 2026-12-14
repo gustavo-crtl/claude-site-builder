@@ -1,0 +1,15 @@
+{
+  "url": "https://doceladeira.example/",
+  "about": "Loja Shopify com Pix citado, carrinho, pixel da Meta e os links jurídicos de uma loja.",
+  "detections": {
+    "framework": ["shopify"],
+    "hosting": ["cloudflare", "shopify"],
+    "backend": [],
+    "payment": ["pix-mention"],
+    "auth": ["login-link"],
+    "analytics": ["ga4", "meta-pixel"],
+    "sections": ["cart", "faq", "testimonials", "whatsapp"],
+    "legal": ["cnpj", "privacy-policy", "refund", "terms"]
+  },
+  "warnings": []
+}

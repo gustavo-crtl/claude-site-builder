@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Agendinha – agenda online para salões</title>
+  <meta name="description" content="Seus clientes marcam horário sozinhos e recebem lembrete no WhatsApp.">
+  <link rel="stylesheet" href="/_next/static/css/a1b2c3d4e5f6.css">
+  <script src="/_next/static/chunks/webpack-0a1b2c3d.js" defer></script>
+  <script src="/_next/static/chunks/main-app-4e5f6a7b.js" defer></script>
+  <script src="https://js.stripe.com/v3/" async></script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <header>
+    <a href="/">Agendinha</a>
+    <nav>
+      <a href="#planos">Planos</a>
+      <a href="/login">Entrar</a>
+      <a href="/cadastro">Criar conta</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Agenda online para salões e barbearias</h1>
+    <form action="/api/waitlist" method="post">
+      <input type="email" name="email" placeholder="Seu e-mail">
+      <button>Comece grátis</button>
+    </form>
+    <h2 id="planos">Planos</h2>
+    <p>Grátis até 30 agendamentos por mês. Pro: R$ 39 por mês.</p>
+    <h2>Perguntas frequentes</h2>
+    <p>Posso cancelar quando quiser? Sim, pelo painel.</p>
+  </main>
+  <footer>
+    <a href="/privacidade">Privacidade</a>
+    <a href="/termos">Termos de uso</a>
+  </footer>
+  <script id="__NEXT_DATA__" type="application/json">{"props":{"pageProps":{}},"runtimeConfig":{"supabaseUrl":"https://abcdexample0001.supabase.co"},"page":"/","buildId":"b1"}</script>
+</body>
+</html>

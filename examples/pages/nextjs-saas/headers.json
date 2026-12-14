@@ -1,0 +1,8 @@
+{
+  "content-type": "text/html; charset=utf-8",
+  "server": "Vercel",
+  "x-vercel-id": "gru1::iad1::abcde-0000000000000-000000000000",
+  "x-powered-by": "Next.js",
+  "strict-transport-security": "max-age=63072000",
+  "set-cookie": "session=SHOULD-NOT-APPEAR; Path=/; HttpOnly"
+}

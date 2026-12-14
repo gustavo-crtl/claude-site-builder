@@ -1,0 +1,15 @@
+{
+  "url": "https://marinacosta.example/",
+  "about": "Portfólio em Astro na Cloudflare, sem pagamento, sem login e com analytics sem cookies.",
+  "detections": {
+    "framework": ["astro"],
+    "hosting": ["cloudflare"],
+    "backend": [],
+    "payment": [],
+    "auth": [],
+    "analytics": ["cloudflare-analytics"],
+    "sections": ["blog", "contact"],
+    "legal": []
+  },
+  "warnings": []
+}

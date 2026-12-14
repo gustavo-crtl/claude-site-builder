@@ -1,0 +1,15 @@
+{
+  "url": "https://confeitariadozero.example/",
+  "about": "Landing de curso no Framer com checkout da Hotmart, pixels e nenhum link jurídico (a lacuna que a skill aponta).",
+  "detections": {
+    "framework": ["framer"],
+    "hosting": ["framer"],
+    "backend": [],
+    "payment": ["hotmart"],
+    "auth": [],
+    "analytics": ["ga4", "meta-pixel"],
+    "sections": ["faq", "pricing", "testimonials"],
+    "legal": []
+  },
+  "warnings": []
+}

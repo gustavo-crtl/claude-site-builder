@@ -1,0 +1,15 @@
+{
+  "url": "https://agendinha.example/",
+  "about": "SaaS em Next.js na Vercel com Stripe, Supabase visível no HTML, login e lista de espera por e-mail.",
+  "detections": {
+    "framework": ["nextjs"],
+    "hosting": ["vercel"],
+    "backend": ["supabase"],
+    "payment": ["stripe"],
+    "auth": ["login-link"],
+    "analytics": ["vercel-analytics"],
+    "sections": ["email-capture", "faq", "pricing"],
+    "legal": ["privacy-policy", "terms"]
+  },
+  "warnings": []
+}

@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+!.env.example
+# Plans and reference reads saved while testing the skill.
+.site/
+# Built for the GitHub release.
+dist/
