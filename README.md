@@ -9,7 +9,7 @@ Plugin do Claude Code (`/site-builder:site`) para quem quer criar um site ou app
 ## Estado
 
 - **Etapa 1 (pronta):** o script que lê o site de referência e as páginas de exemplo com gabarito.
-- **Etapa 2:** os arquivos de opções por área, com preços conferidos na fonte oficial e datas.
+- **Etapa 2 (pronta):** os arquivos de opções das 10 áreas, com preço, link da página oficial e data de conferência, e o checklist jurídico com a lei de cada item.
 - **Etapa 3:** a skill (entrevista, plano e site de referência) e as rodadas de avaliação.
 - **Etapa 4:** README completo, GIF e publicação.
 
@@ -33,13 +33,27 @@ O que ele faz e o que não faz:
 - Detecta framework ou construtor de sites, hospedagem, serviços de back-end visíveis, pagamento, login, analytics, seções da página e links jurídicos. Cada item vem com a prova (URL, cabeçalho ou trecho do HTML).
 - Não procura falhas e não testa caminhos como `/admin`. Para isso, há o [claude-app-safety](https://github.com/gustavo-crtl/claude-app-safety), que lê o código do seu próprio projeto.
 
+## Opções por área e datas dos preços
+
+Os arquivos ficam em `plugins/site-builder/references/options/`, um por área: ideia, onde construir, banco e login, pagamento, automação, visual, hospedagem, domínio e e-mail, analytics e jurídico. Cada opção traz o que é, para quem serve, preço, prós, contras, dificuldade, o link da página oficial de preços e a data em que foi conferida. O formato está em `00-formato.md`.
+
+Preço muda. Para ver o que foi conferido há mais de 90 dias:
+
+```bash
+npm run check-dates
+# ou, simulando outra data
+node plugins/site-builder/scripts/check-dates.mjs --today 2027-06-01 --days 90
+```
+
+O script sai com erro se alguma opção estiver sem preço, sem link https ou sem data.
+
 ## Testes
 
 ```bash
 npm test
 ```
 
-São 6 páginas de exemplo em `examples/pages/` (marcas e domínios fictícios), cada uma com um gabarito do que deve ser detectado. O teste exige o conjunto exato: um detector a mais também falha. Há testes também para o guarda de endereços, para a leitura com um servidor local (redirecionamentos, limite de tamanho, tempo esgotado, gzip e cookies) e para a linha de comando.
+São 6 páginas de exemplo em `examples/pages/` (marcas e domínios fictícios), cada uma com um gabarito do que deve ser detectado. O teste exige o conjunto exato: um detector a mais também falha. Há testes também para o guarda de endereços, para a leitura com um servidor local (redirecionamentos, limite de tamanho, tempo esgotado, gzip e cookies) para a linha de comando e para os arquivos de opções (toda opção com preço, fonte e data, e todo item jurídico com fonte oficial do governo).
 
 ## Licença
 

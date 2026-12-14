@@ -10,7 +10,8 @@
   "scripts": {
     "test": "node --test",
     "analyze": "node plugins/site-builder/scripts/site.mjs analyze",
-    "fetch": "node plugins/site-builder/scripts/site.mjs fetch"
+    "fetch": "node plugins/site-builder/scripts/site.mjs fetch",
+    "check-dates": "node plugins/site-builder/scripts/check-dates.mjs"
   },
   "license": "MIT"
 }
