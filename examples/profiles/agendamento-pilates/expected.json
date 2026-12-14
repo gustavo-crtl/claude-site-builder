@@ -1,0 +1,39 @@
+{
+  "about": "Agendamento com login e histórico, pagamento no local, lembrete por e-mail, CNPJ, até R$ 200, já usou Lovable.",
+  "prompt": "Quero um site de agendamento para o meu estúdio de pilates, o Studio Alinhar, em Curitiba. Respostas da entrevista: tipo agendamento; as alunas criam conta com login e senha; o pagamento é feito no estúdio, não pelo site; o site guarda o cadastro e o histórico de aulas; quero lembrete automático por e-mail um dia antes da aula; tenho CNPJ; orçamento até R$ 200 por mês; já usei o Lovable. Não precisa perguntar mais nada: monte o plano.",
+  "siteType": "agendamento",
+  "areas": {
+    "banco-e-login": {
+      "options": [
+        "Supabase",
+        "Firebase (Google)"
+      ],
+      "skipOk": false
+    },
+    "pagamento": {
+      "options": [],
+      "skipOk": true
+    },
+    "automacao": {
+      "options": [
+        "Make",
+        "Zapier",
+        "n8n"
+      ],
+      "skipOk": false
+    }
+  },
+  "ceiling": {
+    "brl": 200,
+    "usd": 30
+  },
+  "legalRequired": [
+    "Política de privacidade",
+    "Canal para pedidos do titular",
+    "Encarregado (DPO) ou canal de comunicação"
+  ],
+  "legalNotExpected": [
+    "Identificação do vendedor",
+    "Direito de arrependimento (7 dias)"
+  ]
+}

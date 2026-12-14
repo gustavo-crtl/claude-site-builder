@@ -1,0 +1,29 @@
+{
+  "about": "Landing para vender curso online pela Hotmart ou Kiwify, sem CNPJ, até R$ 200, já usou Lovable.",
+  "prompt": "Quero uma landing page para vender meu curso online de fotografia com celular, o Foto no Bolso. Respostas da entrevista: tipo landing page; objetivo vender o curso; sem login; pagamento por plataforma de curso (Hotmart ou Kiwify); sem guardar dados, só a venda na plataforma; sem automação; não tenho CNPJ, vendo como pessoa física; orçamento até R$ 200 por mês; já usei o Lovable. Não precisa perguntar mais nada: monte o plano.",
+  "siteType": "landing",
+  "areas": {
+    "pagamento": {
+      "options": [
+        "Hotmart",
+        "Kiwify"
+      ],
+      "skipOk": false
+    },
+    "banco-e-login": {
+      "options": [],
+      "skipOk": true
+    }
+  },
+  "ceiling": {
+    "brl": 200,
+    "usd": 30
+  },
+  "legalRequired": [
+    "Política de privacidade",
+    "Canal para pedidos do titular",
+    "Identificação do vendedor",
+    "Direito de arrependimento (7 dias)"
+  ],
+  "legalNotExpected": []
+}

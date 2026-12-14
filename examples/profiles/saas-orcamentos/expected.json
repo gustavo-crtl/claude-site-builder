@@ -1,0 +1,48 @@
+{
+  "about": "SaaS com login, assinatura no cartão e e-mail automático, CNPJ, mais de R$ 200, já usa Claude Code.",
+  "prompt": "Quero criar um SaaS de orçamentos para eletricistas, o OrçaFácil: o eletricista cria conta, monta orçamentos e envia ao cliente. Respostas da entrevista: tipo sistema com assinatura (SaaS); com login; assinatura mensal no cartão; guarda os dados dos clientes dos eletricistas; e-mail automático quando o cliente aprova o orçamento; tenho CNPJ; orçamento mais de R$ 200 por mês; já uso o Claude Code. Não precisa perguntar mais nada: monte o plano.",
+  "siteType": "saas",
+  "areas": {
+    "onde-construir": {
+      "options": [
+        "Claude Code (no plano Pro)"
+      ],
+      "skipOk": false
+    },
+    "banco-e-login": {
+      "options": [
+        "Supabase",
+        "Firebase (Google)"
+      ],
+      "skipOk": false
+    },
+    "pagamento": {
+      "options": [
+        "Stripe",
+        "Asaas",
+        "Mercado Pago (Checkout Pro)"
+      ],
+      "skipOk": false
+    },
+    "hospedagem": {
+      "options": [
+        "Cloudflare (Workers e Pages)",
+        "Vercel",
+        "Netlify"
+      ],
+      "skipOk": false
+    }
+  },
+  "ceiling": {
+    "brl": 1000,
+    "usd": 200
+  },
+  "legalRequired": [
+    "Política de privacidade",
+    "Canal para pedidos do titular",
+    "Identificação do vendedor",
+    "Atendimento e resumo do contrato",
+    "Direito de arrependimento (7 dias)"
+  ],
+  "legalNotExpected": []
+}

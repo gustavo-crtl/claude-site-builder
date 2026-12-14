@@ -1,6 +1,6 @@
 # claude-site-builder
 
-> **Projeto independente, sem vínculo com a Anthropic nem com as empresas citadas.** Em desenvolvimento: a skill ainda não existe.
+> **Projeto independente, sem vínculo com a Anthropic nem com as empresas citadas.** Em desenvolvimento: a skill funciona, mas ainda não foi publicada.
 
 Quer criar seu site sozinho? O que usar em cada parte, quanto custa e o passo a passo, da ideia ao jurídico.
 
@@ -10,7 +10,7 @@ Plugin do Claude Code (`/site-builder:site`) para quem quer criar um site ou app
 
 - **Etapa 1 (pronta):** o script que lê o site de referência e as páginas de exemplo com gabarito.
 - **Etapa 2 (pronta):** os arquivos de opções das 10 áreas, com preço, link da página oficial e data de conferência, e o checklist jurídico com a lei de cada item.
-- **Etapa 3:** a skill (entrevista, plano e site de referência) e as rodadas de avaliação.
+- **Etapa 3 (pronta):** a skill (entrevista, plano e site de referência) e as rodadas de avaliação.
 - **Etapa 4:** README completo, GIF e publicação.
 
 ## Script do site de referência
@@ -54,6 +54,32 @@ npm test
 ```
 
 São 6 páginas de exemplo em `examples/pages/` (marcas e domínios fictícios), cada uma com um gabarito do que deve ser detectado. O teste exige o conjunto exato: um detector a mais também falha. Há testes também para o guarda de endereços, para a leitura com um servidor local (redirecionamentos, limite de tamanho, tempo esgotado, gzip e cookies) para a linha de comando e para os arquivos de opções (toda opção com preço, fonte e data, e todo item jurídico com fonte oficial do governo).
+
+## Avaliação da skill
+
+A skill é avaliada rodando o Claude Code sem interface (`claude -p`) numa pasta nova, fora do repositório. Depois, o plano salvo em `.site/` é conferido com `tests/eval/compare.mjs`.
+
+```bash
+# Um perfil de entrevista (examples/profiles/<nome>/expected.json traz o pedido e o gabarito)
+node tests/eval/run.mjs profile confeitaria-pix --round 1
+
+# Uma página de referência (a pasta recebe só page.html e headers.json, sem o gabarito)
+node tests/eval/run.mjs page wordpress-contabilidade --round 1
+
+# Conferir um plano já salvo
+node tests/eval/compare.mjs .site/2026-12-14-plano.json --profile examples/profiles/confeitaria-pix/expected.json
+```
+
+O que a conferência exige:
+
+- Toda opção e toda alternativa existem nos arquivos de opções, com o nome exato.
+- Os números do preço e a mensalidade estão no campo Preço, e a data e o link batem com o arquivo.
+- As áreas de 1 a 9 aparecem todas, cada uma na stack ou entre as puladas.
+- Os itens jurídicos e os termos do [claude-dev-explained](https://github.com/gustavo-crtl/claude-dev-explained) existem, e o `.md` tem o rodapé.
+- No perfil, as escolhas estão entre as aceitas, o custo cabe no orçamento e os itens jurídicos obrigatórios estão lá.
+- Na página, o plano cita exatamente o que o script detectou.
+
+As rodadas usam o login do Claude Code do computador, ou seja, os limites do seu plano, e não fazem parte do `npm test`. Resultado em 2026-12-14: 5 perfis e 6 páginas, 3 rodadas cada, 29 de 33 passaram. As 4 falhas eram alternativas fora dos arquivos de opções. Depois da correção na skill, os 4 casos passaram nas 8 rodadas extras.
 
 ## Licença
 

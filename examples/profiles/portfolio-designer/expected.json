@@ -1,0 +1,28 @@
+{
+  "about": "Portfólio com formulário de contato, sem venda, R$ 0, nunca programou.",
+  "prompt": "Quero um portfólio para mostrar meus trabalhos de design gráfico, com um formulário de contato. Respostas da entrevista: tipo portfólio; sem login; não vou receber pagamento pelo site; só o formulário de contato; sem automação; orçamento nada, R$ 0 por mês; nunca programei e nunca usei construtor com IA. Não precisa perguntar mais nada: monte o plano.",
+  "siteType": "portfolio",
+  "areas": {
+    "pagamento": {
+      "options": [],
+      "skipOk": true
+    },
+    "banco-e-login": {
+      "options": [],
+      "skipOk": true
+    }
+  },
+  "ceiling": {
+    "brl": 0,
+    "usd": 0
+  },
+  "legalRequired": [
+    "Política de privacidade",
+    "Canal para pedidos do titular"
+  ],
+  "legalNotExpected": [
+    "Identificação do vendedor",
+    "Atendimento e resumo do contrato",
+    "Direito de arrependimento (7 dias)"
+  ]
+}
