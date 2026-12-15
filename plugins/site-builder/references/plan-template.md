@@ -27,11 +27,11 @@ O plano é salvo em dois arquivos com o mesmo nome em `.site/`: `AAAA-MM-DD-plan
 ## 2. Stack recomendada
 | Área | Escolha | Por quê | Preço (conferido em) |
 |------|---------|---------|----------------------|
-<uma linha por escolha; preço com a data entre parênteses e o link da fonte>
+<uma linha por escolha; na coluna Área, o nome do area-index (Domínio e e-mail), não o id; preço com a data entre parênteses e o link da fonte>
 
-**Alternativas:** <uma linha por área: opção e quando trocar>
+**Alternativas:** <uma linha por área (pelo nome): opção e quando trocar>
 
-**Áreas que este site não precisa:** <área: motivo>
+**Áreas que este site não precisa:** <nome da área: motivo>
 
 ## 3. Custo por mês
 - **Mínimo:** <reais> + <dólares>, com <quais planos>
@@ -51,6 +51,8 @@ Preço em dólar é cobrado no cartão internacional, com câmbio e IOF por cima
 
 ## 6. Palavras deste plano
 - **<termo>**: <uma frase>. Mais em `/dev-explained:explain <id>` (plugin separado).
+
+As 21 palavras, sem instalar nada: [glossário do dev-explained](https://github.com/gustavo-crtl/claude-dev-explained/blob/main/docs/glossario.pt.md).
 
 ---
 Projeto independente, sem vínculo com a Anthropic nem com as empresas citadas. Os preços mudam: confira no link antes de assinar. Não substitui um advogado nem um contador.

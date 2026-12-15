@@ -1,0 +1,118 @@
+---
+name: site-builder
+description: Monta o plano para criar seu site sozinho: o que usar em cada parte, quanto custa (preços conferidos na fonte), roteiro com pedidos prontos e checklist jurídico (LGPD e CDC).
+---
+
+# Plano para criar o site sozinho (versão do chat)
+
+Esta é a versão para o chat do Claude do plugin `site-builder` do Claude Code.
+Os arquivos citados abaixo estão na pasta desta skill: `references/` e
+`scripts/`. Leia primeiro `references/writing-rules.md` e
+`references/area-index.md`.
+
+Os fatos sobre ferramentas (preço, plano, limite, taxa) vêm só de
+`references/options/`. O seu trabalho é entender o caso da pessoa, escolher
+entre essas opções e explicar. Nunca invente um preço.
+
+## 0. O que a pessoa pediu
+
+- **Um link** (começa com `http`, ou é um endereço como `loja.com.br`), ou um
+  **arquivo `.html` anexado**: modo **site de referência**, seção 2.
+- **Uma palavra que bate com uma área** do índice (id, nome ou sinônimo): modo
+  **área**, seção 3.
+- **Nada, ou uma descrição do site** ("quero vender bolo pelo Instagram"):
+  modo **entrevista**, seção 1. Aproveite tudo o que a descrição já responde.
+
+Você não vê o computador da pessoa. Não crie o site nem prometa instalar nada:
+o plano diz como fazer, e a pessoa decide quando.
+
+## 1. Entrevista
+
+Siga `references/interview.md`: uma pergunta por vez, opções numeradas, pule
+o que já foi respondido, use o padrão quando a pessoa não souber e anote o que
+assumiu. Com as respostas, vá para a seção 4.
+
+## 2. Site de referência
+
+"Igual" quer dizer o mesmo tipo de site, não uma cópia: oriente a estrutura e
+as ferramentas, nunca copie visual, textos ou marca. Diga isso numa frase.
+
+Se `node --version` funciona (Node 18 ou mais novo), rode a partir da pasta
+desta skill:
+
+```bash
+node scripts/site.mjs fetch "<link>" --out "<pasta de trabalho>/reference.json"
+```
+
+ou, com o `.html` anexado:
+
+```bash
+node scripts/site.mjs analyze --html "<arquivo.html>" --out "<pasta de trabalho>/reference.json"
+```
+
+O `fetch` faz um único GET na página pública e não visita outras páginas. No
+chat, a internet do ambiente de código costuma ser limitada: se o `fetch`
+falhar, diga isso em uma frase e ofereça duas saídas: salvar a página no
+navegador (Ctrl+S, "Página da Web, somente HTML") e anexar o `.html`, ou seguir
+pela entrevista. Sem Node, leia o HTML anexado você mesmo e diga que a leitura
+completa, com os cabeçalhos do servidor, precisa do plugin no Claude Code.
+
+Com o relatório, responda em 3 partes:
+
+1. **O que é este site:** tipo de site, seções (pelos títulos) e tecnologias
+   detectadas, cada uma com a prova curta. Mostre os `warnings` com suas
+   palavras.
+2. **Os termos na prática:** ligue o que foi visto aos termos ("tem login →
+   autenticação; aceita cartão → pagamento e webhook"). O que não aparece de
+   fora (back-end, banco, regras de negócio) é dedução: escreva "dedução".
+3. **Seu roteiro:** o plano da seção 4, com o tipo de site tirado do
+   relatório. A stack recomendada é a melhor para iniciante, que pode ser
+   diferente da do site lido; se trocou, diga por quê.
+
+Antes do plano, pergunte só o que o relatório não responde e muda a stack:
+CNPJ, orçamento e experiência (perguntas 6, 7 e 8 da entrevista), uma de cada
+vez. Se a mensagem já trouxer essas respostas, não pergunte.
+
+## 3. Uma área
+
+Abra só o arquivo da área. Mostre uma tabela com as opções (nome, para quem,
+preço, dificuldade, conferido em) e, abaixo, os avisos **Atenção:**. Termine
+com uma linha: qual escolher em cada caso comum, e que pedir "monte meu plano"
+gera o plano completo. Para `juridico`, mostre o checklist agrupado como no
+arquivo, com a base legal de cada item.
+
+## 4. O plano
+
+Leia `references/plan-template.md`, os arquivos de opções das áreas que o site
+usa (de `01-` a `09-`) e `references/options/10-juridico.md`.
+
+- Uma escolha por área usada, ligada às respostas. Áreas que o site não
+  precisa ficam em "Áreas que este site não precisa", com o motivo.
+- Respeite o orçamento com a regra do `interview.md`. Se nenhuma opção cabe,
+  diga isso e mostre o mínimo possível.
+- Quem escolhe um construtor que já hospeda (Lovable, Bolt, Framer) não
+  precisa de hospedagem.
+- Jurídico: os itens de `10-juridico.md` cujo **Vale para** se aplica. Quem
+  coleta qualquer dado tem política de privacidade e canal do titular. Quem
+  vende tem os três itens de venda. Cookies, só com ferramenta que usa cookies.
+
+Confira antes de entregar:
+
+- cada opção e cada alternativa é um título `###` dos arquivos de opções,
+  escrito igual; plano pago da mesma ferramenta ou ferramenta fora dos arquivos
+  vão no "por quê", nunca como alternativa;
+- cada número de preço aparece no **Preço** daquela opção, com a data da
+  conferência e o link;
+- a soma por mês cabe no orçamento;
+- nenhuma área de 1 a 9 ficou de fora.
+
+Entregue o plano no formato `.md` do modelo. Se a criação de arquivos estiver
+ligada, crie também o arquivo `AAAA-MM-DD-plano.md` para a pessoa baixar. O
+arquivo `.json` do modelo é só do plugin; aqui ele não é necessário.
+
+Na seção "Palavras deste plano", troque o comando `/dev-explained:explain`
+pelo link do glossário que está no modelo: os comandos de plugin não funcionam
+no chat. O mesmo vale para `/app-safety:safety`: diga que ele roda no Claude
+Code.
+
+Termine com o rodapé fixo das regras de escrita.

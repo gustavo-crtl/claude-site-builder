@@ -37,7 +37,7 @@ Liste de 3 a 6 termos que aparecem no plano, usando só estes ids:
 
 front-end, back-end, api, endpoint, database, crud, authentication, rls, env-vars, middleware, rate-limit, cache, webhook, git, branch, deploy, staging, migration, rollback, logs.
 
-Escreva o termo em português quando houver (banco de dados, autenticação, variáveis de ambiente), com o comando `/dev-explained:explain <id>` e a nota "plugin separado".
+Escreva o termo em português quando houver (banco de dados, autenticação, variáveis de ambiente), com o comando `/dev-explained:explain <id>` e a nota "plugin separado". Feche a seção com a linha do glossário que está no modelo do plano.
 
 ## Rodapé fixo
 
