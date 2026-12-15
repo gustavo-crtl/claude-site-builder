@@ -180,6 +180,16 @@ node tests/eval/compare.mjs .site/AAAA-MM-DD-plano.json --profile examples/profi
 
 As rodadas usam o login do Claude Code do computador, ou seja, os limites do seu plano, e não fazem parte do `npm test`. Rode no máximo 2 ao mesmo tempo.
 
+## Parte de uma série
+
+Três plugins do Claude Code para quem cria com IA, um para cada momento:
+
+| Momento | Plugin | Pergunta |
+|---|---|---|
+| Antes de começar | claude-site-builder (este) | O que usar em cada parte e quanto custa? |
+| Durante | [claude-dev-explained](https://github.com/gustavo-crtl/claude-dev-explained) | O que é isso que a IA criou no meu projeto? |
+| Antes de lançar | [claude-app-safety](https://github.com/gustavo-crtl/claude-app-safety) | Tem alguma brecha que vai me dar problema? |
+
 ## English
 
 **Want to build your own site? What to use for each part, what it costs, and the step by step, from the idea to the legal checklist.**
@@ -189,6 +199,16 @@ As rodadas usam o login do Claude Code do computador, ou seja, os limites do seu
 Install with `/plugin marketplace add gustavo-crtl/claude-site-builder` and `/plugin install site-builder@claude-site-builder`, then run `/site-builder:site`. The reference-site script makes a single GET to the public page, optionally checks only the status of up to 6 addresses on the same site, and refuses internal addresses. If the fetch fails and a browser tool is available, the skill reads the page in the browser instead. The plugin is written in Portuguese.
 
 Independent project, not affiliated with Anthropic or with the companies listed. Not legal or accounting advice.
+
+### Part of a series
+
+Three Claude Code plugins for people building with AI, one for each moment:
+
+| Moment | Plugin | Question |
+|---|---|---|
+| Before you start | claude-site-builder (this one) | What should I use for each part, and what does it cost? |
+| While you build | [claude-dev-explained](https://github.com/gustavo-crtl/claude-dev-explained) | What is this thing the AI created in my project? |
+| Before you launch | [claude-app-safety](https://github.com/gustavo-crtl/claude-app-safety) | Is there a gap that will get me in trouble? |
 
 ## Versões
 
