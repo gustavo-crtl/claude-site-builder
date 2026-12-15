@@ -51,6 +51,17 @@ No Claude Desktop, abra a aba **Code**, escolha a pasta do projeto e digite as d
 
 No chat, a internet do ambiente de código costuma ser limitada. Se o link não abrir, salve a página no navegador (Ctrl+S) e anexe o `.html`.
 
+### Do plano no chat ao site no Claude Desktop
+
+O chat monta o plano, mas não cria os arquivos do site. Se o plano recomendar o Claude Code em "Onde construir":
+
+1. Baixe o plano (`AAAA-MM-DD-plano.md`) no chat.
+2. Crie uma pasta para o site e coloque o plano nela.
+3. Abra essa pasta na aba **Code** do Claude Desktop.
+4. Peça "Leia o plano e faça o passo 1", um passo de cada vez. Cada passo já traz um pedido pronto para colar.
+
+Se o plano recomendar um construtor sem código (Lovable, Bolt ou Framer), a construção é feita nele. Para construir com código, peça no chat "refaça o plano com o Claude Code" (ele pede o plano Pro).
+
 ## Usar
 
 ```text

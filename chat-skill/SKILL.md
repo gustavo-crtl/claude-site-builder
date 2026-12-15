@@ -115,4 +115,24 @@ pelo link do glossário que está no modelo: os comandos de plugin não funciona
 no chat. O mesmo vale para `/app-safety:safety`: diga que ele roda no Claude
 Code.
 
+## 5. Do plano ao site
+
+O chat monta o plano, mas não cria os arquivos do site. Antes do rodapé, no
+arquivo do plano e também na resposta do chat (muita gente só lê a resposta),
+escreva a seção "Para construir", curta, conforme a escolha da área "Onde
+construir":
+
+- **Claude Code:** a construção é feita na aba **Code** do Claude Desktop (ou
+  no Claude Code do terminal). Em 4 passos: baixe este plano; crie uma pasta
+  para o site e coloque o plano nela; abra a pasta na aba Code; peça "Leia o
+  plano e faça o passo 1", um passo de cada vez. Diga que lá dá para instalar
+  o plugin `site-builder` e os outros dois da série (`dev-explained` e
+  `app-safety`), com o link do README.
+- **Construtor sem código (Lovable, Bolt, Framer etc.):** a construção é feita
+  no próprio construtor, seguindo o roteiro. Uma linha só: quem quiser
+  construir com código pode pedir "refaça o plano com o Claude Code" (que pede
+  o plano Pro).
+
+O link do README é https://github.com/gustavo-crtl/claude-site-builder.
+
 Termine com o rodapé fixo das regras de escrita.

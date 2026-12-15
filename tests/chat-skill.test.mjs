@@ -72,6 +72,15 @@ test("o SKILL.md do chat cabe no formulário e só cita arquivos que estão no Z
   assert.ok(!text.includes("CLAUDE_PLUGIN_ROOT"));
 });
 
+test("o SKILL.md do chat diz como levar o plano para a aba Code", () => {
+  const text = readFileSync(join(REPO_ROOT, "chat-skill", "SKILL.md"), "utf8");
+  // Quem começa no chat precisa saber o próximo passo, na resposta e no arquivo.
+  assert.match(text, /## 5\. Do plano ao site/);
+  assert.match(text, /aba \*\*Code\*\*/);
+  assert.match(text, /resposta do chat/);
+  assert.match(text, /refaça o plano com o Claude Code/);
+});
+
 test("montar duas vezes dá os mesmos bytes", () => {
   assert.deepEqual(buildChatSkill(), buildChatSkill());
 });
