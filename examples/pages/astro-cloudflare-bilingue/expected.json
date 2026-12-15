@@ -1,0 +1,17 @@
+{
+  "url": "https://oficinalume.example/",
+  "about": "Site de cerâmica em Astro na Cloudflare, em português e inglês, com diário em RSS, sitemap, JSON-LD, imagem de compartilhamento e contato só por e-mail e WhatsApp.",
+  "detections": {
+    "framework": ["astro"],
+    "hosting": ["cloudflare", "cloudflare-cache"],
+    "backend": [],
+    "payment": [],
+    "auth": [],
+    "analytics": [],
+    "sections": ["blog", "contact", "contact-links", "whatsapp"],
+    "seo": ["languages", "og-image", "rss", "sitemap", "structured-data"],
+    "legal": []
+  },
+  "deductions": ["Provavelmente Cloudflare Pages ou Workers com arquivos estáticos", "Posts escritos em Markdown dentro do projeto", "E-mail no domínio do próprio site; o serviço de e-mail não é visível de fora"],
+  "warnings": []
+}

@@ -8,8 +8,10 @@
     "payment": [],
     "auth": [],
     "analytics": ["cloudflare-analytics"],
-    "sections": ["blog", "contact"],
+    "sections": ["blog", "contact", "contact-links"],
+    "seo": ["og-image-missing"],
     "legal": []
   },
+  "deductions": ["Provavelmente Cloudflare Pages ou Workers com arquivos estáticos", "E-mail no domínio do próprio site; o serviço de e-mail não é visível de fora"],
   "warnings": []
 }

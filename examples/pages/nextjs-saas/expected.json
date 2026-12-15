@@ -9,6 +9,7 @@
     "auth": ["login-link"],
     "analytics": ["vercel-analytics"],
     "sections": ["email-capture", "faq", "pricing"],
+    "seo": ["og-image-missing"],
     "legal": ["privacy-policy", "terms"]
   },
   "warnings": []

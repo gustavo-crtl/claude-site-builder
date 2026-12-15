@@ -4,16 +4,18 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import zlib from "node:zlib";
-import { fetchPage, cleanHeaders } from "../plugins/site-builder/scripts/lib/fetch-page.mjs";
+import { fetchPage, cleanHeaders, probeSite, probeTargets, PROBE_LIMIT } from "../plugins/site-builder/scripts/lib/fetch-page.mjs";
 
 let server;
 let base;
 let seenHeaders = {};
+const probed = [];
 
 before(async () => {
   server = http.createServer((request, response) => {
     seenHeaders = request.headers;
     const path = request.url;
+    probed.push(path);
     if (path === "/page") {
       response.writeHead(200, { "content-type": "text/html; charset=utf-8", server: "test-server" });
       response.end("<html><title>Olá</title></html>");
@@ -31,6 +33,15 @@ before(async () => {
     } else if (path === "/gzip") {
       response.writeHead(200, { "content-type": "text/html", "content-encoding": "gzip" });
       response.end(zlib.gzipSync("<html><title>Comprimida</title></html>"));
+    } else if (path === "/sitemap-index.xml" || path === "/robots.txt" || path === "/feed/" || path === "/sobre") {
+      response.writeHead(200, { "content-type": "text/plain" });
+      response.end("ok");
+    } else if (path === "/feed") {
+      response.writeHead(301, { location: "/feed/" });
+      response.end();
+    } else if (path === "/fora") {
+      response.writeHead(302, { location: "https://outro.example/" });
+      response.end();
     } else if (path === "/cookie") {
       response.writeHead(200, { "content-type": "text/html", "set-cookie": ["sessao=segredo123; HttpOnly", "tema=escuro"] });
       response.end("<html></html>");
@@ -103,4 +114,52 @@ test("hides cookie values", async () => {
 
 test("without allowPrivate, the local test server is refused", async () => {
   await assert.rejects(fetchPage(`${base}/page`), /Private or local/);
+});
+
+test("probeTargets keeps the same host, drops the page itself and stops at the limit", () => {
+  const targets = probeTargets("https://loja.example/inicio#topo", [
+    "https://loja.example/inicio",
+    "/sobre",
+    "https://outro.example/blog",
+    "mailto:oi@loja.example",
+    "/contato#form",
+    "/planos",
+  ]);
+  assert.equal(targets.length, PROBE_LIMIT);
+  assert.deepEqual(targets, [
+    "https://loja.example/sitemap.xml",
+    "https://loja.example/sitemap-index.xml",
+    "https://loja.example/robots.txt",
+    "https://loja.example/rss.xml",
+    "https://loja.example/sobre",
+    "https://loja.example/contato",
+  ]);
+  assert.ok(!targets.some((url) => url.includes("outro.example")));
+});
+
+test("probeSite reads only the status, follows redirects inside the site and stops at other domains", async () => {
+  probed.length = 0;
+  const results = await probeSite(`${base}/page`, [`${base}/sobre`, `${base}/fora`], { allowPrivate: true });
+  assert.deepEqual(results, [
+    { path: "/sitemap.xml", status: 404 },
+    { path: "/sitemap-index.xml", status: 200 },
+    { path: "/robots.txt", status: 200 },
+    { path: "/rss.xml", status: 404 },
+    { path: "/sobre", status: 200 },
+    { path: "/fora", status: 302 },
+  ]);
+  // Seis endereços, nenhum duas vezes, e nada fora do servidor local.
+  assert.equal(probed.length, 6);
+});
+
+test("probeSite follows a redirect inside the site and reports where it ended", async () => {
+  const results = await probeSite(`${base}/page`, [], { allowPrivate: true });
+  assert.deepEqual(results.find((item) => item.path === "/feed"), { path: "/feed", status: 200, to: "/feed/" });
+});
+
+test("probeSite without allowPrivate refuses local addresses instead of calling them", async () => {
+  probed.length = 0;
+  const results = await probeSite(`${base}/page`, []);
+  assert.ok(results.every((item) => item.status === null && /private/.test(item.error)));
+  assert.equal(probed.length, 0);
 });

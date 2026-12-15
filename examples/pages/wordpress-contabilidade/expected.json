@@ -9,6 +9,7 @@
     "auth": [],
     "analytics": ["gtm"],
     "sections": ["blog", "contact", "email-capture", "whatsapp"],
+    "seo": ["og-image-missing"],
     "legal": ["cnpj", "cookie-banner", "privacy-policy"]
   },
   "warnings": []

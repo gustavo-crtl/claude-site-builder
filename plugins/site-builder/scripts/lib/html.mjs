@@ -59,6 +59,30 @@ export function parseHtml(html, baseUrl) {
     .map((match) => ({ href: absolute(attr(`<a ${match[1]}>`, "href"), baseUrl), text: textOf(match[2]) }))
     .filter((link) => link.href);
 
+  // Links do menu: o --probe confere o status de alguns deles.
+  const navLinks = [...visible.matchAll(/<nav\b[^>]*>([\s\S]*?)<\/nav>/gi)].flatMap((nav) =>
+    [...nav[1].matchAll(/<a\b([^>]*)>/gi)].map((match) => absolute(attr(`<a ${match[1]}>`, "href"), baseUrl)).filter(Boolean),
+  );
+
+  // <link> do <head>: idiomas (hreflang), feeds RSS/Atom e sitemap.
+  const linkTags = [...withoutComments.matchAll(/<link\b[^>]*>/gi)].map((match) => match[0]);
+  const relOf = (tag) => (attr(tag, "rel") || "").toLowerCase().split(/\s+/);
+  const languages = [...new Set(linkTags.filter((tag) => relOf(tag).includes("alternate") && attr(tag, "hreflang")).map((tag) => attr(tag, "hreflang")))];
+  const feeds = linkTags
+    .filter((tag) => relOf(tag).includes("alternate") && /application\/(rss|atom)\+xml/i.test(attr(tag, "type") || ""))
+    .map((tag) => absolute(attr(tag, "href"), baseUrl))
+    .filter(Boolean);
+  const sitemaps = linkTags.filter((tag) => relOf(tag).includes("sitemap")).map((tag) => absolute(attr(tag, "href"), baseUrl)).filter(Boolean);
+
+  // Dados estruturados: só os @type, sem guardar o JSON.
+  const jsonLdTypes = [...new Set([...withoutComments.matchAll(/<script\b[^>]*type=["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi)].flatMap((match) => {
+    try {
+      return typesOf(JSON.parse(match[1]));
+    } catch {
+      return [];
+    }
+  }))].slice(0, 10);
+
   const scripts = [...withoutComments.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].map((match) => ({
     src: absolute(attr(`<script ${match[1]}>`, "src"), baseUrl),
     inline: match[2].trim().slice(0, 20000),
@@ -81,6 +105,12 @@ export function parseHtml(html, baseUrl) {
     language: attr(htmlTag, "lang"),
     headings,
     links,
+    navLinks,
+    languages,
+    feeds,
+    sitemaps,
+    jsonLdTypes,
+    ogImage: meta("og:image"),
     scripts,
     resources,
     forms,
@@ -88,6 +118,14 @@ export function parseHtml(html, baseUrl) {
     text: textOf(visible).slice(0, 200000),
     raw: withoutComments,
   };
+}
+
+/** @type de um JSON-LD, inclusive dentro de @graph e de listas. */
+function typesOf(node) {
+  if (Array.isArray(node)) return node.flatMap(typesOf);
+  if (!node || typeof node !== "object") return [];
+  const own = node["@type"] ? [node["@type"]].flat().map(String) : [];
+  return [...own, ...typesOf(node["@graph"] || [])];
 }
 
 function absolute(href, baseUrl) {

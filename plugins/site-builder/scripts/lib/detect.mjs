@@ -11,6 +11,7 @@
  *   linkText regex sobre o texto dos links
  *   text     regex sobre o texto visível
  *   input    tipo de campo de formulário (password, email)
+ *   custom   função (context) => provas, para o que pede mais de um dado
  */
 export const RULES = [
   // Framework, construtor de sites ou loja pronta
@@ -18,6 +19,8 @@ export const RULES = [
   { id: "nuxt", name: "Nuxt", category: "framework", signals: [{ html: /window\.__NUXT__|\/_nuxt\// }] },
   { id: "astro", name: "Astro", category: "framework", signals: [{ generator: /^astro/i }, { html: /<astro-island|\/_astro\// }] },
   { id: "gatsby", name: "Gatsby", category: "framework", signals: [{ html: /id="___gatsby"/ }, { generator: /^gatsby/i }] },
+  { id: "hugo", name: "Hugo", category: "framework", signals: [{ generator: /^hugo/i }] },
+  { id: "eleventy", name: "Eleventy", category: "framework", signals: [{ generator: /^eleventy/i }] },
   { id: "wordpress", name: "WordPress", category: "framework", signals: [{ generator: /^wordpress/i }, { url: /\/wp-(content|includes)\// }] },
   { id: "shopify", name: "Shopify", category: "framework", platform: true, signals: [{ url: /cdn\.shopify\.com|\.myshopify\.com/ }, { header: { name: "x-shopid", pattern: /.+/ } }] },
   { id: "nuvemshop", name: "Nuvemshop", category: "framework", platform: true, signals: [{ url: /nuvemshop|tiendanube/ }] },
@@ -37,6 +40,7 @@ export const RULES = [
   { id: "hostinger", name: "Hostinger", category: "hosting", signals: [{ header: { name: "platform", pattern: /hostinger/i } }] },
   { id: "render", name: "Render", category: "hosting", signals: [{ header: { name: "x-render-origin-server", pattern: /.+/ } }] },
   { id: "fly", name: "Fly.io", category: "hosting", signals: [{ header: { name: "fly-request-id", pattern: /.+/ } }] },
+  { id: "cloudflare-cache", name: "Cache da Cloudflare", category: "hosting", signals: [{ header: { name: "cf-cache-status", pattern: /.+/ } }] },
 
   // Serviços de back-end visíveis no navegador
   { id: "supabase", name: "Supabase", category: "backend", signals: [{ url: /[a-z0-9-]+\.supabase\.co/ }, { html: /https:\/\/[a-z0-9-]+\.supabase\.co/ }] },
@@ -78,6 +82,15 @@ export const RULES = [
   { id: "email-capture", name: "Campo de e-mail (cadastro ou newsletter)", category: "sections", signals: [{ input: "email" }] },
   { id: "cart", name: "Carrinho de compras", category: "sections", signals: [{ text: /adicionar ao carrinho|adicionar à sacola|add to cart/i }, { url: /\/(cart|carrinho)(\/|\?|$)/ }] },
   { id: "blog", name: "Blog", category: "sections", signals: [{ url: /\/blog(\/|$)/ }] },
+  { id: "contact-links", name: "Contato por e-mail ou WhatsApp, sem formulário", category: "sections", signals: [{ custom: contactLinks }] },
+
+  // SEO e conteúdo
+  { id: "languages", name: "Mais de um idioma (hreflang)", category: "seo", signals: [{ custom: ({ page }) => (page.languages.length ? [{ source: "link hreflang", text: shorten(page.languages.join(", ")) }] : []) }] },
+  { id: "rss", name: "Feed RSS", category: "seo", signals: [{ custom: ({ page }) => page.feeds.slice(0, 1).map((href) => ({ source: "link rss", text: shorten(href) })) }, { custom: probed(/^\/(rss\.xml|feed\.xml|atom\.xml)$/) }] },
+  { id: "sitemap", name: "Sitemap", category: "seo", signals: [{ custom: ({ page }) => page.sitemaps.slice(0, 1).map((href) => ({ source: "link sitemap", text: shorten(href) })) }, { custom: probed(/^\/sitemap(-index)?\.xml$/) }] },
+  { id: "structured-data", name: "Dados estruturados (JSON-LD)", category: "seo", signals: [{ custom: ({ page }) => (page.jsonLdTypes.length ? [{ source: "json-ld @type", text: shorten(page.jsonLdTypes.join(", ")) }] : []) }] },
+  { id: "og-image", name: "Imagem de compartilhamento (og:image)", category: "seo", signals: [{ custom: ({ page }) => (page.ogImage ? [{ source: "meta og:image", text: shorten(page.ogImage) }] : []) }] },
+  { id: "og-image-missing", name: "Sem imagem de compartilhamento (og:image)", category: "seo", signals: [{ custom: ({ page }) => (page.ogImage ? [] : [{ source: "meta", text: "no <meta property=\"og:image\"> in the page" }]) }] },
 
   // Itens jurídicos visíveis
   { id: "privacy-policy", name: "Link para política de privacidade", category: "legal", signals: [{ linkText: /privacidade|privacy/i }, { url: /privacidade|privacy/ }] },
@@ -87,7 +100,7 @@ export const RULES = [
   { id: "cnpj", name: "CNPJ na página", category: "legal", signals: [{ text: /\b\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}\b/ }] },
 ];
 
-export const CATEGORIES = ["framework", "hosting", "backend", "payment", "auth", "analytics", "sections", "legal"];
+export const CATEGORIES = ["framework", "hosting", "backend", "payment", "auth", "analytics", "sections", "seo", "legal"];
 
 const PLATFORM_NOTE = "Esta plataforma hospeda os sites que monta (dedução, não cabeçalho).";
 const MAX_EVIDENCE = 3;
@@ -95,8 +108,9 @@ const MAX_EVIDENCE = 3;
 /**
  * @param {ReturnType<import("./html.mjs").parseHtml>} page
  * @param {Record<string, string>} headers cabeçalhos em minúsculas
+ * @param {{ path: string, status: number|null }[]} [probe] resultado do --probe
  */
-export function detect(page, headers = {}) {
+export function detect(page, headers = {}, probe = []) {
   const urls = [
     ...page.scripts.map((script) => script.src),
     ...page.resources,
@@ -109,7 +123,7 @@ export function detect(page, headers = {}) {
   for (const rule of RULES) {
     const evidence = [];
     for (const signal of rule.signals) {
-      for (const item of matchSignal(signal, { page, headers, urls, inputs })) {
+      for (const item of matchSignal(signal, { page, headers, urls, inputs, probe })) {
         if (evidence.length < MAX_EVIDENCE && !evidence.some((existing) => existing.text === item.text)) evidence.push(item);
       }
     }
@@ -146,8 +160,79 @@ function matchSignal(signal, context) {
   if (signal.linkText) {
     return page.links.filter((link) => signal.linkText.test(link.text)).slice(0, MAX_EVIDENCE).map((link) => ({ source: "link", text: `${shorten(link.text, 40)} → ${shorten(link.href, 80)}` }));
   }
+  if (signal.custom) return signal.custom(context);
   if (signal.input) return inputs.has(signal.input) ? [{ source: "form", text: `<input type="${signal.input}">` }] : [];
   return [];
+}
+
+// Deduções: o que não aparece de fora, tirado da combinação de detecções.
+// Ficam fora de `detections` para a skill escrever "dedução" ao lado.
+const STATIC_GENERATORS = ["astro", "hugo", "eleventy"];
+const STATIC_HOSTS = {
+  cloudflare: "Provavelmente Cloudflare Pages ou Workers com arquivos estáticos",
+  vercel: "Provavelmente publicado na Vercel como site estático",
+  netlify: "Provavelmente publicado na Netlify como site estático",
+};
+
+/**
+ * @param {Record<string, {id: string, name: string, evidence: {source: string, text: string}[]}[]>} found
+ * @param {ReturnType<import("./html.mjs").parseHtml>} page
+ * @param {string|null} [url]
+ * @returns {{ claim: string, because: string }[]}
+ */
+export function deduce(found, page, url) {
+  const has = (category, id) => found[category].find((item) => item.id === id);
+  const proof = (item) => `${item.name} (${item.evidence[0].source}: ${shorten(item.evidence[0].text, 60)})`;
+  const generator = found.framework.find((item) => STATIC_GENERATORS.includes(item.id));
+  const deductions = [];
+
+  if (generator) {
+    for (const [hostId, claim] of Object.entries(STATIC_HOSTS)) {
+      const host = has("hosting", hostId);
+      if (host) deductions.push({ claim, because: `${proof(generator)} + ${proof(host)}` });
+    }
+    const rss = has("seo", "rss");
+    const blog = has("sections", "blog");
+    if (rss && blog) {
+      deductions.push({ claim: "Posts escritos em Markdown dentro do projeto", because: `${proof(generator)} + ${proof(rss)} + ${proof(blog)}` });
+    }
+  }
+
+  const site = siteDomain(url);
+  const ownEmail = site && page.links.map((link) => link.href).find((href) => /^mailto:/i.test(href) && emailDomain(href) && (emailDomain(href) === site || emailDomain(href).endsWith(`.${site}`)));
+  if (ownEmail) {
+    deductions.push({ claim: "E-mail no domínio do próprio site; o serviço de e-mail não é visível de fora", because: shorten(ownEmail.replace(/\?.*$/, ""), 80) });
+  }
+  return deductions;
+}
+
+function siteDomain(url) {
+  try {
+    return new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return null;
+  }
+}
+
+function emailDomain(mailto) {
+  return mailto.replace(/^mailto:/i, "").split("?")[0].split("@")[1]?.toLowerCase() || null;
+}
+
+/** Endereço do --probe que respondeu 200, como prova. */
+function probed(pathPattern) {
+  return ({ probe }) => (probe || [])
+    .filter((item) => item.status === 200 && pathPattern.test(item.path))
+    .slice(0, 1)
+    .map((item) => ({ source: "probe", text: `${item.path} answered 200` }));
+}
+
+/** Contato só por link: mailto ou WhatsApp, e nenhum formulário na página. */
+function contactLinks({ page }) {
+  if (page.forms.length) return [];
+  return page.links
+    .filter((link) => /^mailto:/i.test(link.href) || /wa\.me\/|api\.whatsapp\.com\/send|whatsapp\.com\/send/.test(link.href))
+    .slice(0, 2)
+    .map((link) => ({ source: "link", text: shorten(link.href.replace(/\?.*$/, ""), 80) }));
 }
 
 function snippetMatches(source, pattern, label) {

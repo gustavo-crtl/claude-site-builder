@@ -1,28 +1,35 @@
 #!/usr/bin/env node
 // Linha de comando do site-builder. Sem dependências (Node 18+).
 //
-//   node site.mjs fetch <url> [--out <arquivo>]
+//   node site.mjs fetch <url> [--probe] [--out <arquivo>]
 //       Lê uma página pública (um único GET) e grava o relatório.
-//   node site.mjs analyze --html <arquivo> [--headers <arquivo.json>] [--url <url>] [--out <arquivo>]
+//       --probe: depois, só o status de até 6 endereços do mesmo site
+//       (sitemaps, robots.txt, RSS e links do menu).
+//   node site.mjs analyze --html <arquivo> [--headers <arquivo.json>] [--url <url>] [--browser] [--out <arquivo>]
 //       Mesmo relatório, a partir de um HTML salvo. Não acessa a internet.
+//       --browser: o HTML veio do navegador depois de a página carregar (plano B
+//       quando o fetch falha); o relatório marca source "browser" e avisa.
+//       O --headers aceita também { "headers": {...}, "probe": [...] }, o JSON
+//       que o navegador devolve com o probe feito dentro da página.
 //
 // Sem --out, o JSON vai para a saída padrão. Com --out, vai para o arquivo e a
 // saída padrão recebe um resumo de uma linha.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { fetchPage } from "./lib/fetch-page.mjs";
+import { fetchPage, probeSite } from "./lib/fetch-page.mjs";
+import { parseHtml } from "./lib/html.mjs";
 import { analyzePage } from "./lib/analyze.mjs";
 
 const USAGE = [
   "Usage:",
-  "  node site.mjs fetch <url> [--out <file>]",
-  "  node site.mjs analyze --html <file> [--headers <file.json>] [--url <url>] [--out <file>]",
+  "  node site.mjs fetch <url> [--probe] [--out <file>]",
+  "  node site.mjs analyze --html <file> [--headers <file.json>] [--url <url>] [--browser] [--out <file>]",
 ].join("\n");
 
 export function parseArguments(argv) {
   const [command, ...rest] = argv;
-  const options = { command, url: null, out: null, html: null, headers: null };
+  const options = { command, url: null, out: null, html: null, headers: null, browser: false, probe: false };
   for (let i = 0; i < rest.length; i += 1) {
     const flag = rest[i];
     const value = rest[i + 1];
@@ -30,6 +37,10 @@ export function parseArguments(argv) {
     if (["--out", "--html", "--headers", "--url"].includes(flag) && hasValue) {
       options[flag.slice(2)] = value;
       i += 1;
+    } else if (flag === "--browser" && command === "analyze") {
+      options.browser = true;
+    } else if (flag === "--probe" && command === "fetch") {
+      options.probe = true;
     } else if (!flag.startsWith("--") && command === "fetch" && !options.url) {
       options.url = flag;
     } else {
@@ -41,6 +52,16 @@ export function parseArguments(argv) {
   return options;
 }
 
+/** Cabeçalhos salvos: o objeto simples ou { headers, probe } (vindo do navegador). */
+export function readHeadersFile(path) {
+  if (!path) return { headers: {}, probe: undefined };
+  const data = JSON.parse(readFileSync(resolve(path), "utf8"));
+  if (data && typeof data.headers === "object" && !Array.isArray(data.headers)) {
+    return { headers: data.headers, probe: Array.isArray(data.probe) ? data.probe : undefined };
+  }
+  return { headers: data, probe: undefined };
+}
+
 export function summaryLine(report) {
   const names = (category) => report.detections[category].map((item) => item.name).join(", ") || "none seen";
   return [
@@ -50,6 +71,7 @@ export function summaryLine(report) {
     `Payment: ${names("payment")}.`,
     `Login: ${names("auth")}.`,
     `Analytics: ${names("analytics")}.`,
+    report.probe ? `Checked ${report.probe.length} more addresses: ${report.probe.map((item) => `${item.path} ${item.status ?? item.error}`).join(", ")}.` : "",
     report.warnings.length ? `Warnings: ${report.warnings.length}.` : "",
   ].filter(Boolean).join(" ");
 }
@@ -71,6 +93,7 @@ async function main() {
       console.error(`Could not read ${options.url}: ${error.message}`);
       return 1;
     }
+    const probe = options.probe ? await probeSite(response.finalUrl, parseHtml(response.body, response.finalUrl).navLinks) : undefined;
     report = analyzePage({
       html: response.body,
       headers: response.headers,
@@ -82,11 +105,12 @@ async function main() {
       truncated: response.truncated,
       contentType: response.contentType,
       source: "fetch",
+      probe,
     });
   } else if (options.command === "analyze") {
     const html = readFileSync(resolve(options.html), "utf8");
-    const headers = options.headers ? JSON.parse(readFileSync(resolve(options.headers), "utf8")) : {};
-    report = analyzePage({ html, headers, url: options.url, source: "file" });
+    const { headers, probe } = readHeadersFile(options.headers);
+    report = analyzePage({ html, headers, url: options.url, source: options.browser ? "browser" : "file", probe });
   } else {
     console.error(USAGE);
     return 2;

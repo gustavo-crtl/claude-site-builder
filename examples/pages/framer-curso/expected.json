@@ -9,6 +9,7 @@
     "auth": [],
     "analytics": ["ga4", "meta-pixel"],
     "sections": ["faq", "pricing", "testimonials"],
+    "seo": ["og-image-missing"],
     "legal": []
   },
   "warnings": []

@@ -8,7 +8,8 @@
     "payment": ["pix-mention"],
     "auth": ["login-link"],
     "analytics": ["ga4", "meta-pixel"],
-    "sections": ["cart", "faq", "testimonials", "whatsapp"],
+    "sections": ["cart", "faq", "testimonials", "whatsapp", "contact-links"],
+    "seo": ["og-image-missing"],
     "legal": ["cnpj", "privacy-policy", "refund", "terms"]
   },
   "warnings": []

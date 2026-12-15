@@ -32,7 +32,7 @@ Leia `${CLAUDE_PLUGIN_ROOT}/references/interview.md` e siga as regras dele: uma 
 Rode exatamente um destes comandos, sozinho (sem `;`, `&&`, pipes, `cd` ou `mkdir`; o plugin libera só o comando simples):
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/scripts/site.mjs" fetch "<link>" --out ".site/reference.json"
+node "${CLAUDE_PLUGIN_ROOT}/scripts/site.mjs" fetch "<link>" --probe --out ".site/reference.json"
 ```
 
 ```bash
@@ -41,12 +41,14 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/site.mjs" analyze --html "<arquivo.html>" --
 
 No segundo, acrescente `--headers "<pasta>/headers.json"` se esse arquivo existir na mesma pasta do HTML.
 
-O `fetch` faz um único GET na página pública (15 segundos, até 2 MB) e não visita outras páginas nem testa caminhos. Se falhar, mostre o erro em uma frase e ofereça duas saídas: salvar a página no navegador (Ctrl+S) e passar o `.html`, ou seguir pela entrevista.
+O `fetch` faz um GET na página pública (15 segundos, até 2 MB). O `--probe` confere depois só o status de até 6 endereços do mesmo site (sitemaps, robots.txt, RSS e links do menu), sem ler o conteúdo, sem sair do domínio e sem testar caminhos como `/admin`.
+
+**Se o `fetch` falhar** e a sessão tiver uma ferramenta de navegador, leia `${CLAUDE_PLUGIN_ROOT}/references/browser-fallback.md` e siga o plano B. Só sem navegador, mostre o erro em uma frase e ofereça duas saídas: salvar a página no navegador (Ctrl+S) e passar o `.html`, ou seguir pela entrevista.
 
 Leia `.site/reference.json` e responda em 3 partes:
 
 1. **O que é este site:** tipo de site, seções (pelos títulos) e tecnologias detectadas, cada uma com a prova curta (o cabeçalho, a URL ou o trecho). Mostre os `warnings` do relatório com suas palavras.
-2. **Os termos na prática:** ligue o que foi visto aos termos ("tem login → autenticação; aceita cartão → pagamento e webhook"). O que não aparece de fora (back-end, banco, regras de negócio, como publicam) é dedução: escreva "dedução".
+2. **Os termos na prática:** ligue o que foi visto aos termos ("tem login → autenticação; aceita cartão → pagamento e webhook"). O que não aparece de fora (back-end, banco, regras de negócio, como publicam) é dedução: escreva "dedução". Cada item de `deductions` do relatório entra assim, com "(dedução)" ao lado e o `because` resumido; nunca o misture com o que foi detectado.
 3. **Seu roteiro:** o plano completo da seção 4, com o tipo de site tirado do relatório. A stack recomendada é a melhor para iniciante, que pode ser diferente da do site lido (se ele usa algo caro ou difícil, diga por que trocou).
 
 Antes do plano, pergunte só o que o relatório não responde e muda a stack: CNPJ, orçamento e experiência (perguntas 6, 7 e 8 da entrevista), uma de cada vez, com os padrões. Se a mensagem já trouxer essas respostas, não pergunte.

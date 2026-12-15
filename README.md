@@ -13,7 +13,7 @@ Quer criar seu site sozinho? O que usar em cada parte, quanto custa e o passo a 
 
 ![site-builder montando o plano de uma confeitaria no Claude Code](docs/demo.gif)
 
-**Estado: v0.1.** A skill, o script do site de referência e as opções de 10 áreas funcionam. A avaliação está na seção [Resultados](#resultados).
+**Estado: v0.2.** A skill, o script do site de referência e as opções de 10 áreas funcionam. O que mudou em cada versão está em [Versões](#versões). A avaliação está na seção [Resultados](#resultados).
 
 ## As 10 áreas
 
@@ -100,19 +100,25 @@ Custo: R$ 0 + US$ 10 por mês e R$ 40,00 por ano. Banco de dados, automação e 
 "Quero um site igual a este" quer dizer o mesmo tipo de site, não uma cópia: a skill orienta a estrutura e as ferramentas, e nunca copia visual, textos nem marca. A resposta tem 3 partes: o que é o site (com a prova de cada tecnologia), os termos na prática e o seu roteiro. O que não aparece de fora (back-end, banco, regras de negócio) vem marcado como **dedução**.
 
 ```bash
-# Lê uma página pública (um único GET) e grava o relatório
-node plugins/site-builder/scripts/site.mjs fetch exemplo.com.br --out .site/reference.json
+# Lê uma página pública (um único GET), confere o status de até 6 endereços do mesmo site e grava o relatório
+node plugins/site-builder/scripts/site.mjs fetch exemplo.com.br --probe --out .site/reference.json
 
 # Mesmo relatório a partir de um HTML salvo, sem internet
 node plugins/site-builder/scripts/site.mjs analyze --html pagina.html --headers cabecalhos.json --url https://exemplo.com.br/
+
+# HTML copiado do navegador depois de a página carregar (plano B da skill)
+node plugins/site-builder/scripts/site.mjs analyze --html .site/page.html --headers .site/headers.json --url https://exemplo.com.br/ --browser
 ```
 
 O que o script faz e o que não faz:
 
-- Lê só a página que você indicou: um GET, até 2 MB, 15 segundos e no máximo 5 redirecionamentos. Não baixa imagens nem scripts e não visita outras páginas.
+- Lê só a página que você indicou: um GET, até 2 MB, 15 segundos e no máximo 5 redirecionamentos. Não baixa imagens nem scripts.
+- Com `--probe`, confere só o status de até 6 endereços do mesmo site: `/sitemap.xml`, `/sitemap-index.xml`, `/robots.txt`, `/rss.xml`, links do menu e `/feed`. Não lê o conteúdo e não segue para outro domínio.
 - Recusa `localhost`, IPs de rede interna e endereços de metadados da nuvem, inclusive quando um domínio aponta para eles.
-- Não envia cookies nem dados seus. O User-Agent é genérico (`site-builder/0.1`). Cookies da resposta aparecem só com o nome, sem o valor.
-- Detecta framework ou construtor de sites, hospedagem, serviços de back-end visíveis, pagamento, login, analytics, seções da página e links jurídicos: 57 regras em 8 categorias, cada achado com a prova (URL, cabeçalho ou trecho do HTML).
+- Não envia cookies nem dados seus. O User-Agent é genérico (`site-builder/0.2`). Cookies da resposta aparecem só com o nome, sem o valor.
+- Detecta framework ou construtor de sites, hospedagem, serviços de back-end visíveis, pagamento, login, analytics, seções da página, SEO (idiomas, RSS, sitemap, dados estruturados e imagem de compartilhamento) e links jurídicos: 67 regras em 9 categorias, cada achado com a prova (URL, cabeçalho, trecho do HTML ou status do probe).
+- Separa as deduções do que foi visto, no campo `deductions`, cada uma com o porquê. Exemplos: Astro com cabeçalho da Cloudflare dá "provavelmente Cloudflare Pages ou Workers"; e-mail no domínio do site dá "serviço de e-mail não visível de fora".
+- Se o `fetch` falhar (comum no chat do Claude) e houver navegador na sessão, a skill abre a página no navegador, copia o HTML e os cabeçalhos e roda o `analyze --browser`. O relatório avisa que o HTML foi lido depois de a página carregar.
 - Não procura falhas e não testa caminhos como `/admin`.
 
 ## Preços e datas
@@ -153,8 +159,9 @@ A skill roda sem interface (`claude -p`) numa pasta nova, e o plano salvo é con
 | Página `wordpress-contabilidade` | site de serviços em WordPress na Hostinger | 4 de 5 |
 | Página `astro-portfolio` | portfólio em Astro na Cloudflare | 3 de 3 |
 | Página `lovable-app` | app do Lovable montado pelo JavaScript | 3 de 3 |
+| Página `astro-cloudflare-bilingue` | site em Astro na Cloudflare, em dois idiomas, com RSS, JSON-LD e deduções | só o gabarito do script (v0.2) |
 
-As 4 rodadas que falharam tinham o mesmo erro: uma alternativa fora dos arquivos de opções ("Tally (Pro)", "WhatsApp", "Gmail pessoal", "Envio pelo próprio código"). Depois que a regra ficou explícita na skill, os 4 casos passaram nas 8 rodadas seguintes. Cada rodada levou de 85 a 155 segundos.
+As 4 rodadas que falharam tinham o mesmo erro: uma alternativa fora dos arquivos de opções ("Tally (Pro)", "WhatsApp", "Gmail pessoal", "Envio pelo próprio código"). Depois que a regra ficou explícita na skill, os 4 casos passaram nas 8 rodadas seguintes. Cada rodada levou de 85 a 155 segundos. As rodadas são da v0.1; a página nova da v0.2 tem só o gabarito do script, conferido pelo `npm test`.
 
 As páginas de exemplo em `examples/pages/` usam marcas e domínios fictícios (`.example`).
 
@@ -179,9 +186,15 @@ As rodadas usam o login do Claude Code do computador, ou seja, os limites do seu
 
 `site-builder` is a Claude Code plugin for people in Brazil who want to build a site or app without coding. Answer a short interview, or send the link of a site you like, and it writes a plan: the recommended stack (one choice per area, with alternatives), the monthly cost with prices copied from each tool's official pricing page (link and date), a 5 to 9 step roadmap with ready requests to paste into Claude, and a legal checklist based on Brazilian law (LGPD, Decree 7,962/2013 and the Consumer Protection Code). Prices are in reais and dollars, and payments include Pix.
 
-Install with `/plugin marketplace add gustavo-crtl/claude-site-builder` and `/plugin install site-builder@claude-site-builder`, then run `/site-builder:site`. The reference-site script makes a single GET to the public page and refuses internal addresses. The plugin is written in Portuguese.
+Install with `/plugin marketplace add gustavo-crtl/claude-site-builder` and `/plugin install site-builder@claude-site-builder`, then run `/site-builder:site`. The reference-site script makes a single GET to the public page, optionally checks only the status of up to 6 addresses on the same site, and refuses internal addresses. If the fetch fails and a browser tool is available, the skill reads the page in the browser instead. The plugin is written in Portuguese.
 
 Independent project, not affiliated with Anthropic or with the companies listed. Not legal or accounting advice.
+
+## Versões
+
+- **0.2.0 (2026-12-14):** site de referência mais completo. Plano B pelo navegador quando o `fetch` falha (`analyze --browser`); `--probe` com o status de até 6 endereços do mesmo site; detecções de idiomas, RSS, sitemap, JSON-LD, `og:image`, contato só por link e cache da Cloudflare; campo `deductions` separado do que foi visto; página de exemplo `astro-cloudflare-bilingue`.
+- **0.1.1 (2026-12-14):** o plano feito no chat explica como levar o plano para a aba Code do Claude Desktop.
+- **0.1.0 (2026-12-14):** primeira versão.
 
 ## Licença
 

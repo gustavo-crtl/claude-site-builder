@@ -9,6 +9,7 @@
     "auth": [],
     "analytics": [],
     "sections": [],
+    "seo": ["og-image"],
     "legal": []
   },
   "warnings": ["built in the browser"]

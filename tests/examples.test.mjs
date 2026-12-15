@@ -8,8 +8,22 @@ import { examplePages } from "./helpers.mjs";
 
 const pages = examplePages();
 
-test("there are at least 6 example pages", () => {
-  assert.ok(pages.length >= 6, `found ${pages.length}`);
+test("there are at least 7 example pages", () => {
+  assert.ok(pages.length >= 7, `found ${pages.length}`);
+});
+
+test("astro-cloudflare-bilingue: the evidence names languages, JSON-LD types and the kept headers", () => {
+  const example = pages.find((page) => page.name === "astro-cloudflare-bilingue");
+  const report = analyzePage({ html: example.html, headers: example.headers, url: example.expected.url });
+  const evidence = (id) => report.detections.seo.find((item) => item.id === id).evidence[0].text;
+  assert.equal(evidence("languages"), "pt-BR, en, x-default");
+  assert.equal(evidence("structured-data"), "Organization, WebSite");
+  assert.equal(report.headers["cf-cache-status"], "HIT");
+  assert.equal(report.headers["x-content-type-options"], "nosniff");
+  assert.equal(report.headers["referrer-policy"], "strict-origin-when-cross-origin");
+  // O link do WhatsApp vira prova sem o texto pronto da mensagem.
+  const contact = report.detections.sections.find((item) => item.id === "contact-links").evidence.map((item) => item.text);
+  assert.deepEqual(contact, ["mailto:ola@oficinalume.example", "https://wa.me/5500000000000"]);
 });
 
 for (const example of pages) {
@@ -20,6 +34,13 @@ for (const example of pages) {
       const want = [...(example.expected.detections[category] || [])].sort();
       assert.deepEqual(got, want, `${example.name} / ${category}`);
     }
+  });
+
+  test(`${example.name}: deductions match the answer key`, () => {
+    const report = analyzePage({ html: example.html, headers: example.headers, url: example.expected.url });
+    // Sem a chave no gabarito, a página não deve gerar dedução nenhuma.
+    assert.deepEqual(report.deductions.map((item) => item.claim), example.expected.deductions || []);
+    for (const item of report.deductions) assert.ok(item.because, `${item.claim} without because`);
   });
 
   test(`${example.name}: every detection has evidence`, () => {

@@ -41,7 +41,7 @@ Se `node --version` funciona (Node 18 ou mais novo), rode a partir da pasta
 desta skill:
 
 ```bash
-node scripts/site.mjs fetch "<link>" --out "<pasta de trabalho>/reference.json"
+node scripts/site.mjs fetch "<link>" --probe --out "<pasta de trabalho>/reference.json"
 ```
 
 ou, com o `.html` anexado:
@@ -50,12 +50,17 @@ ou, com o `.html` anexado:
 node scripts/site.mjs analyze --html "<arquivo.html>" --out "<pasta de trabalho>/reference.json"
 ```
 
-O `fetch` faz um único GET na página pública e não visita outras páginas. No
-chat, a internet do ambiente de código costuma ser limitada: se o `fetch`
-falhar, diga isso em uma frase e ofereça duas saídas: salvar a página no
-navegador (Ctrl+S, "Página da Web, somente HTML") e anexar o `.html`, ou seguir
-pela entrevista. Sem Node, leia o HTML anexado você mesmo e diga que a leitura
-completa, com os cabeçalhos do servidor, precisa do plugin no Claude Code.
+O `fetch` faz um GET na página pública; o `--probe` confere depois só o
+status de até 6 endereços do mesmo site (sitemaps, robots.txt, RSS e links do
+menu), sem ler o conteúdo e sem sair do domínio. No chat, a internet do
+ambiente de código costuma ser limitada, e o `fetch` pode falhar.
+
+**Se o `fetch` falhar** e a conversa tiver uma ferramenta de navegador, leia
+`references/browser-fallback.md` e siga o plano B. Só sem navegador, diga isso
+em uma frase e ofereça duas saídas: salvar a página no navegador (Ctrl+S,
+"Página da Web, somente HTML") e anexar o `.html`, ou seguir pela entrevista.
+Sem Node, leia o HTML você mesmo e diga que a leitura completa, com os
+cabeçalhos do servidor, precisa do plugin no Claude Code.
 
 Com o relatório, responda em 3 partes:
 
@@ -65,6 +70,8 @@ Com o relatório, responda em 3 partes:
 2. **Os termos na prática:** ligue o que foi visto aos termos ("tem login →
    autenticação; aceita cartão → pagamento e webhook"). O que não aparece de
    fora (back-end, banco, regras de negócio) é dedução: escreva "dedução".
+   Cada item de `deductions` do relatório entra assim, com "(dedução)" ao lado
+   e o `because` resumido; nunca o misture com o que foi detectado.
 3. **Seu roteiro:** o plano da seção 4, com o tipo de site tirado do
    relatório. A stack recomendada é a melhor para iniciante, que pode ser
    diferente da do site lido; se trocou, diga por quê.
