@@ -7,7 +7,7 @@
  *   html     regex sobre o HTML bruto, sem comentários (inclui scripts embutidos)
  *   header   { name, pattern } sobre um cabeçalho da resposta
  *   generator regex sobre a meta "generator"
- *   heading  regex sobre os títulos h1 a h3
+ *   heading  regex sobre os títulos h1 a h3, menos os títulos de posts
  *   linkText regex sobre o texto dos links
  *   text     regex sobre o texto visível
  *   input    tipo de campo de formulário (password, email)
@@ -130,6 +130,10 @@ export function detect(page, headers = {}, probe = []) {
     if (evidence.length) found[rule.category].push({ id: rule.id, name: rule.name, evidence });
   }
 
+  // "Pix" no texto pode ser assunto de um post ou de uma demonstração. Só conta
+  // como pagamento se a página também mostra que vende.
+  if (!sells(found)) found.payment = found.payment.filter((item) => item.id !== "pix-mention");
+
   // Shopify, Wix, Framer e afins hospedam o próprio site.
   for (const item of found.framework) {
     const rule = RULES.find((candidate) => candidate.id === item.id);
@@ -138,6 +142,20 @@ export function detect(page, headers = {}, probe = []) {
     }
   }
   return found;
+}
+
+const STORE_PLATFORMS = ["shopify", "nuvemshop"];
+
+/** Há carrinho, loja pronta ou outro serviço de pagamento na página? */
+function sells(found) {
+  return found.payment.some((item) => item.id !== "pix-mention")
+    || found.sections.some((item) => item.id === "cart")
+    || found.framework.some((item) => STORE_PLATFORMS.includes(item.id));
+}
+
+/** Trecho em que a página cita Pix, ou null. */
+export function pixMention(page) {
+  return snippetMatches(page.text, /\bpix\b/i, "text")[0]?.text ?? null;
 }
 
 function matchSignal(signal, context) {
@@ -155,7 +173,7 @@ function matchSignal(signal, context) {
     return value !== undefined && signal.header.pattern.test(value) ? [{ source: "header", text: `${signal.header.name}: ${shorten(value)}` }] : [];
   }
   if (signal.heading) {
-    return page.headings.filter((heading) => signal.heading.test(heading.text)).slice(0, MAX_EVIDENCE).map((heading) => ({ source: `h${heading.level}`, text: shorten(heading.text) }));
+    return page.headings.filter((heading) => !heading.post && signal.heading.test(heading.text)).slice(0, MAX_EVIDENCE).map((heading) => ({ source: `h${heading.level}`, text: shorten(heading.text) }));
   }
   if (signal.linkText) {
     return page.links.filter((link) => signal.linkText.test(link.text)).slice(0, MAX_EVIDENCE).map((link) => ({ source: "link", text: `${shorten(link.text, 40)} → ${shorten(link.href, 80)}` }));

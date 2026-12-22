@@ -92,6 +92,8 @@ O objetivo decide as próximas: "vender" puxa a pergunta 3; "juntar contatos" e 
 
 Preço em dólar não pode ser convertido com câmbio inventado. Some reais e dólares em separado. Regra simples para caber no orçamento: R$ 0 → só opções grátis; até R$ 50 → no máximo uma assinatura de até US$ 10; até R$ 200 → até US$ 30 por mês somando tudo; mais de R$ 200 → livre, mas escolha o mais barato que resolve.
 
+O preço do Claude conta no orçamento como o de qualquer ferramenta. Só deixe de fora se a pessoa disser que já paga; nunca assuma isso.
+
 ## 8. Experiência
 
 "Quanto você já sabe?"

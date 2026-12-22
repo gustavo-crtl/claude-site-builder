@@ -10,7 +10,7 @@ export const DEFAULTS = {
   timeoutMs: 15000,
   maxBytes: 2 * 1024 * 1024,
   maxRedirects: 5,
-  userAgent: "site-builder/0.2 (Claude Code plugin; reads one public page)",
+  userAgent: "site-builder/0.3 (Claude Code plugin; reads one public page)",
 };
 
 const REDIRECT_CODES = new Set([301, 302, 303, 307, 308]);

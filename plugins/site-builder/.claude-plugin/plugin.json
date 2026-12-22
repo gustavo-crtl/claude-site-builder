@@ -1,6 +1,6 @@
 {
   "name": "site-builder",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Quer criar seu site sozinho? O que usar em cada parte, quanto custa e o passo a passo, da ideia ao jurídico. Projeto independente, sem vínculo com a Anthropic nem com as empresas citadas.",
   "author": {
     "name": "Gustavo Juvencio"

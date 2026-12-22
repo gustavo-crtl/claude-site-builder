@@ -43,15 +43,21 @@ No segundo, acrescente `--headers "<pasta>/headers.json"` se esse arquivo existi
 
 O `fetch` faz um GET na página pública (15 segundos, até 2 MB). O `--probe` confere depois só o status de até 6 endereços do mesmo site (sitemaps, robots.txt, RSS e links do menu), sem ler o conteúdo, sem sair do domínio e sem testar caminhos como `/admin`.
 
-**Se o `fetch` falhar** e a sessão tiver uma ferramenta de navegador, leia `${CLAUDE_PLUGIN_ROOT}/references/browser-fallback.md` e siga o plano B. Só sem navegador, mostre o erro em uma frase e ofereça duas saídas: salvar a página no navegador (Ctrl+S) e passar o `.html`, ou seguir pela entrevista.
+**Se o `fetch` falhar**, mostre o erro em uma frase e use o primeiro caminho que a sessão permitir, nesta ordem:
 
-Leia `.site/reference.json` e responda em 3 partes:
+1. **Navegador** (ferramenta que abre a página e roda código nela): leia `${CLAUDE_PLUGIN_ROOT}/references/browser-fallback.md` e siga o plano B.
+2. **Leitor de páginas** (ferramenta que devolve só o texto da página, não o HTML, como o WebFetch): faça uma leitura rápida, com tipo de site, seções, menu, contato, e login e pagamento visíveis. Diga que o script não rodou e, em uma frase, o que fica de fora: hospedagem, idiomas, sitemap, dados estruturados, imagem de compartilhamento e as deduções que dependem deles. Na mesma resposta, ofereça a análise mais completa: salvar a página no navegador (Ctrl+S, "Página da Web, somente HTML") e passar o `.html`. Avise que a hospedagem costuma continuar de fora, porque aparece nos cabeçalhos do servidor, que o arquivo não traz. Não reconstrua o HTML a partir do texto para rodar o `analyze`. Se a pessoa preferir não passar o arquivo, siga com a leitura rápida.
+3. **Nenhum dos dois:** ofereça duas saídas: salvar a página do mesmo jeito e passar o `.html`, ou seguir pela entrevista.
+
+Quando o `.html` chegar e você souber o link, acrescente `--url "<link>"` ao `analyze`.
+
+Leia `.site/reference.json` (na leitura rápida ele não existe: use o que o leitor devolveu) e responda em 3 partes:
 
 1. **O que é este site:** tipo de site, seções (pelos títulos) e tecnologias detectadas, cada uma com a prova curta (o cabeçalho, a URL ou o trecho). Mostre os `warnings` do relatório com suas palavras.
 2. **Os termos na prática:** ligue o que foi visto aos termos ("tem login → autenticação; aceita cartão → pagamento e webhook"). O que não aparece de fora (back-end, banco, regras de negócio, como publicam) é dedução: escreva "dedução". Cada item de `deductions` do relatório entra assim, com "(dedução)" ao lado e o `because` resumido; nunca o misture com o que foi detectado.
 3. **Seu roteiro:** o plano completo da seção 4, com o tipo de site tirado do relatório. A stack recomendada é a melhor para iniciante, que pode ser diferente da do site lido (se ele usa algo caro ou difícil, diga por que trocou).
 
-Antes do plano, pergunte só o que o relatório não responde e muda a stack: CNPJ, orçamento e experiência (perguntas 6, 7 e 8 da entrevista), uma de cada vez, com os padrões. Se a mensagem já trouxer essas respostas, não pergunte.
+Antes do plano, pergunte só o que o relatório não responde e muda a stack: CNPJ, orçamento e experiência (perguntas 6, 7 e 8 da entrevista), uma de cada vez. Se a mensagem já trouxer essas respostas, não pergunte. Pergunte e espere a resposta: o padrão só vale quando a pessoa não souber ou não quiser responder. Estar no Claude Code não responde nada: não prova experiência nem que a pessoa já paga o Claude.
 
 ## 3. Uma área (`/site-builder:site <área>`)
 

@@ -64,6 +64,12 @@ test("o SKILL.md do chat cabe no formulário e só cita arquivos que estão no Z
   const description = front.match(/^description: (.+)$/m)[1].trim();
   assert.match(name, /^[a-z0-9-]{1,64}$/);
   assert.ok(description.length <= 200, `a descrição tem ${description.length} caracteres`);
+  // A descrição decide se o Claude ativa a skill: sem citar o link, ele criou o
+  // site por conta própria (teste no chat em 2026-12-21).
+  assert.match(description, /link/);
+  assert.match(description, /site igual a este/);
+  // ": " no meio do valor sem aspas não é YAML válido.
+  assert.ok(!description.includes(": "));
   const names = chatSkillFiles().map(([archive]) => archive);
   for (const [, path] of text.matchAll(/`((?:references|scripts)\/[\w./-]+\.(?:md|mjs))`/g)) {
     assert.ok(names.includes(`site-builder/${path}`), path);

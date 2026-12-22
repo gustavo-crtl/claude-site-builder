@@ -68,3 +68,29 @@ test("own-domain e-mail ignores www and subdomains, but not other domains", () =
   assert.ok(!claims(analyzePage({ html: page("loja@gmail.com"), url: "https://loja.example/" })).includes(own));
   assert.ok(!claims(analyzePage({ html: page("oi@outraloja.example"), url: "https://loja.example/" })).includes(own));
 });
+
+test("Pix in the text counts as payment only when the page also sells", () => {
+  const page = (body) => analyzePage({ html: `<html><body>${body}</body></html>`, url: "https://x.example/" });
+  const pixWarning = (report) => report.warnings.some((warning) => warning.startsWith("Pix is only mentioned"));
+  const demo = page("<h1>Portfólio</h1><p>Vendo bolo, recebo por Pix e cartão (exemplo da demonstração)</p>");
+  assert.deepEqual(ids(demo, "payment"), []);
+  assert.ok(pixWarning(demo));
+  for (const sale of ["<button>Adicionar ao carrinho</button>", '<script src="https://js.stripe.com/v3/"></script>', '<img src="https://cdn.shopify.com/a.png">']) {
+    const store = page(`<p>Pague com Pix</p>${sale}`);
+    assert.ok(ids(store, "payment").includes("pix-mention"), sale);
+    assert.ok(!pixWarning(store), sale);
+  }
+  assert.ok(!pixWarning(page("<p>Sem nada de pagamento</p>")));
+});
+
+test("a post title is not a page section, but a real pricing heading is", () => {
+  const sections = (body) => ids(analyzePage({ html: `<html><body>${body}</body></html>`, url: "https://x.example/" }), "sections");
+  assert.ok(!sections('<a href="/blog/criar-site/"><time>2026</time><h3>O plano, do Pix ao jurídico</h3></a>').includes("pricing"));
+  assert.ok(!sections('<h2><a href="/2026/12/precos-de-hospedagem/">Preços de hospedagem</a></h2>').includes("pricing"));
+  assert.ok(sections("<h2>Planos</h2>").includes("pricing"));
+  assert.ok(sections('<a href="/planos/"><h2>Nossos planos</h2></a>').includes("pricing"));
+  // O link do post ao lado do título não muda o título.
+  assert.ok(sections('<h2>Preços</h2><a href="/blog/post/">Ler o post</a>').includes("pricing"));
+  const report = analyzePage({ html: '<a href="/blog/a/"><h3>Plano</h3></a>', url: "https://x.example/" });
+  assert.deepEqual(report.page.headings, [{ level: 3, text: "Plano" }]);
+});

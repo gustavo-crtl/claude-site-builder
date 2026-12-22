@@ -50,8 +50,13 @@ export function parseHtml(html, baseUrl) {
     return tag ? attr(tag, "content") : null;
   };
 
+  const anchors = [...visible.matchAll(/<a\b([^>]*)>[\s\S]*?<\/a>/gi)].map((match) => ({
+    href: attr(`<a ${match[1]}>`, "href") || "",
+    start: match.index,
+    end: match.index + match[0].length,
+  }));
   const headings = [...visible.matchAll(/<h([1-3])\b[^>]*>([\s\S]*?)<\/h\1>/gi)]
-    .map((match) => ({ level: Number(match[1]), text: textOf(match[2]) }))
+    .map((match) => ({ level: Number(match[1]), text: textOf(match[2]), post: isPostTitle(match, anchors) }))
     .filter((heading) => heading.text)
     .slice(0, 40);
 
@@ -118,6 +123,15 @@ export function parseHtml(html, baseUrl) {
     text: textOf(visible).slice(0, 200000),
     raw: withoutComments,
   };
+}
+
+const POST_PATH = /\/(blog|posts?|artigos?|articles?|noticias?|news)\/[^/?#]+|\/\d{4}\/\d{2}\/[^/?#]+/i;
+
+/** Título de post: está dentro de um link para um post, ou tem esse link dentro dele. */
+function isPostTitle(heading, anchors) {
+  const start = heading.index;
+  const end = start + heading[0].length;
+  return anchors.some((anchor) => anchor.start < end && anchor.end > start && POST_PATH.test(anchor.href));
 }
 
 /** @type de um JSON-LD, inclusive dentro de @graph e de listas. */

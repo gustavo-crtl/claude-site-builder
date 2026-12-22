@@ -13,7 +13,7 @@ Quer criar seu site sozinho? O que usar em cada parte, quanto custa e o passo a 
 
 ![site-builder montando o plano de uma confeitaria no Claude Code](docs/demo.gif)
 
-**Estado: v0.2.** A skill, o script do site de referência e as opções de 10 áreas funcionam. O que mudou em cada versão está em [Versões](#versões). A avaliação está na seção [Resultados](#resultados).
+**Estado: v0.3.** A skill, o script do site de referência e as opções de 10 áreas funcionam. O que mudou em cada versão está em [Versões](#versões). A avaliação está na seção [Resultados](#resultados).
 
 ## As 10 áreas
 
@@ -49,7 +49,13 @@ No Claude Desktop, abra a aba **Code**, escolha a pasta do projeto e digite as d
 2. Ligue a execução de código e a criação de arquivos nas configurações, em Capacidades (**Settings > Capabilities > Code execution and file creation**, com a interface em inglês).
 3. Envie o ZIP em **Plugins > Add > Upload plugin** (em algumas contas, **Customize > Skills > + > Upload a skill**).
 
-No chat, a internet do ambiente de código costuma ser limitada. Se o link não abrir, salve a página no navegador (Ctrl+S) e anexe o `.html`.
+No chat, a internet do ambiente de código costuma ser limitada, e o script pode não abrir o link do site de referência. Nesse caso, o que a skill consegue ler depende das ferramentas da conversa:
+
+- **Com navegador:** ela abre a página e faz a análise completa.
+- **Só com um leitor de páginas (que devolve o texto):** ela faz uma leitura rápida, diz o que ficou de fora e pede o `.html` para uma análise mais completa.
+- **Sem nenhum dos dois:** ela pede o `.html` ou segue pela entrevista.
+
+Para mandar o `.html`, abra o site no navegador, use Ctrl+S, escolha "Página da Web, somente HTML" e anexe o arquivo na conversa, junto com o link.
 
 ### Do plano no chat ao site no Claude Desktop
 
@@ -115,11 +121,19 @@ O que o script faz e o que não faz:
 - Lê só a página que você indicou: um GET, até 2 MB, 15 segundos e no máximo 5 redirecionamentos. Não baixa imagens nem scripts.
 - Com `--probe`, confere só o status de até 6 endereços do mesmo site: `/sitemap.xml`, `/sitemap-index.xml`, `/robots.txt`, `/rss.xml`, links do menu e `/feed`. Não lê o conteúdo e não segue para outro domínio.
 - Recusa `localhost`, IPs de rede interna e endereços de metadados da nuvem, inclusive quando um domínio aponta para eles.
-- Não envia cookies nem dados seus. O User-Agent é genérico (`site-builder/0.2`). Cookies da resposta aparecem só com o nome, sem o valor.
+- Não envia cookies nem dados seus. O User-Agent é genérico (`site-builder/0.3`). Cookies da resposta aparecem só com o nome, sem o valor.
 - Detecta framework ou construtor de sites, hospedagem, serviços de back-end visíveis, pagamento, login, analytics, seções da página, SEO (idiomas, RSS, sitemap, dados estruturados e imagem de compartilhamento) e links jurídicos: 67 regras em 9 categorias, cada achado com a prova (URL, cabeçalho, trecho do HTML ou status do probe).
 - Separa as deduções do que foi visto, no campo `deductions`, cada uma com o porquê. Exemplos: Astro com cabeçalho da Cloudflare dá "provavelmente Cloudflare Pages ou Workers"; e-mail no domínio do site dá "serviço de e-mail não visível de fora".
-- Se o `fetch` falhar (comum no chat do Claude) e houver navegador na sessão, a skill abre a página no navegador, copia o HTML e os cabeçalhos e roda o `analyze --browser`. O relatório avisa que o HTML foi lido depois de a página carregar.
+- Só trata Pix como pagamento se a página também mostrar carrinho, loja pronta ou serviço de pagamento. Pix apenas citado no texto vira aviso. Título ligado a um post do blog não conta como seção da página.
 - Não procura falhas e não testa caminhos como `/admin`.
+
+Se o `fetch` falhar (comum no chat do Claude), a skill usa o primeiro caminho disponível:
+
+| Caminho | O que dá para ver | O que fica de fora |
+|---------|-------------------|--------------------|
+| 1. Navegador na sessão: copia o HTML e os cabeçalhos e roda o `analyze --browser` | O mesmo que o `fetch`, com o aviso de que o HTML foi lido depois de a página carregar | Nada do relatório, se os cabeçalhos vierem |
+| 2. Leitor de páginas (só texto): leitura rápida, sem o script | Tipo de site, seções, menu, contato, login e pagamento visíveis | Hospedagem, idiomas, sitemap, dados estruturados, imagem de compartilhamento e as deduções que dependem deles |
+| 3. `.html` salvo por você (Ctrl+S): roda o `analyze` | Framework, seções, SEO e o que mais estiver no HTML | Em geral, a hospedagem, que aparece nos cabeçalhos do servidor |
 
 ## Preços e datas
 
@@ -196,7 +210,7 @@ Três plugins do Claude Code para quem cria com IA, um para cada momento:
 
 `site-builder` is a Claude Code plugin for people in Brazil who want to build a site or app without coding. Answer a short interview, or send the link of a site you like, and it writes a plan: the recommended stack (one choice per area, with alternatives), the monthly cost with prices copied from each tool's official pricing page (link and date), a 5 to 9 step roadmap with ready requests to paste into Claude, and a legal checklist based on Brazilian law (LGPD, Decree 7,962/2013 and the Consumer Protection Code). Prices are in reais and dollars, and payments include Pix.
 
-Install with `/plugin marketplace add gustavo-crtl/claude-site-builder` and `/plugin install site-builder@claude-site-builder`, then run `/site-builder:site`. The reference-site script makes a single GET to the public page, optionally checks only the status of up to 6 addresses on the same site, and refuses internal addresses. If the fetch fails and a browser tool is available, the skill reads the page in the browser instead. The plugin is written in Portuguese.
+Install with `/plugin marketplace add gustavo-crtl/claude-site-builder` and `/plugin install site-builder@claude-site-builder`, then run `/site-builder:site`. The reference-site script makes a single GET to the public page, optionally checks only the status of up to 6 addresses on the same site, and refuses internal addresses. If the fetch fails, the skill reads the page in a browser when the session has one; with only a text page reader, it does a quick read, says what is missing and asks for the saved `.html`. The plugin is written in Portuguese.
 
 Independent project, not affiliated with Anthropic or with the companies listed. Not legal or accounting advice.
 
@@ -212,6 +226,7 @@ Three Claude Code plugins for people building with AI, one for each moment:
 
 ## Versões
 
+- **0.3.0 (2026-12-21):** quando o `fetch` falha e não há navegador, a skill usa um leitor de páginas para uma leitura rápida, diz o que fica de fora e pede o `.html`. Pix só citado no texto não conta mais como pagamento, e título de post não conta mais como seção da página. No chat, a descrição da skill passou a citar o pedido com link ("quero um site igual a este"). A skill não assume mais experiência nem que a pessoa já paga o Claude: pergunta antes.
 - **0.2.0 (2026-12-14):** site de referência mais completo. Plano B pelo navegador quando o `fetch` falha (`analyze --browser`); `--probe` com o status de até 6 endereços do mesmo site; detecções de idiomas, RSS, sitemap, JSON-LD, `og:image`, contato só por link e cache da Cloudflare; campo `deductions` separado do que foi visto; página de exemplo `astro-cloudflare-bilingue`.
 - **0.1.1 (2026-12-14):** o plano feito no chat explica como levar o plano para a aba Code do Claude Desktop.
 - **0.1.0 (2026-12-14):** primeira versão.

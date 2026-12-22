@@ -1,6 +1,6 @@
 ---
 name: site-builder
-description: Monta o plano para criar seu site sozinho: o que usar em cada parte, quanto custa (preços conferidos na fonte), roteiro com pedidos prontos e checklist jurídico (LGPD e CDC).
+description: Use antes de criar um site, loja ou app e quando mandarem um link ("quero um site igual a este"). Lê o site e monta o plano com ferramentas, preços conferidos, roteiro e checklist jurídico.
 ---
 
 # Plano para criar o site sozinho (versão do chat)
@@ -23,8 +23,10 @@ entre essas opções e explicar. Nunca invente um preço.
 - **Nada, ou uma descrição do site** ("quero vender bolo pelo Instagram"):
   modo **entrevista**, seção 1. Aproveite tudo o que a descrição já responde.
 
-Você não vê o computador da pessoa. Não crie o site nem prometa instalar nada:
-o plano diz como fazer, e a pessoa decide quando.
+Você não vê o computador da pessoa. Não crie o site, nem como artefato ou
+arquivo HTML, e não prometa instalar nada: o plano diz como fazer, e a pessoa
+decide quando. "Quero um site igual a este" também é pedido de plano. Se depois
+do plano a pessoa pedir a construção, siga a seção 5.
 
 ## 1. Entrevista
 
@@ -55,14 +57,31 @@ status de até 6 endereços do mesmo site (sitemaps, robots.txt, RSS e links do
 menu), sem ler o conteúdo e sem sair do domínio. No chat, a internet do
 ambiente de código costuma ser limitada, e o `fetch` pode falhar.
 
-**Se o `fetch` falhar** e a conversa tiver uma ferramenta de navegador, leia
-`references/browser-fallback.md` e siga o plano B. Só sem navegador, diga isso
-em uma frase e ofereça duas saídas: salvar a página no navegador (Ctrl+S,
-"Página da Web, somente HTML") e anexar o `.html`, ou seguir pela entrevista.
+**Se o `fetch` falhar**, use o primeiro caminho que a conversa permitir, nesta
+ordem:
+
+1. **Navegador** (ferramenta que abre a página e roda código nela): leia
+   `references/browser-fallback.md` e siga o plano B.
+2. **Leitor de páginas** (ferramenta que devolve só o texto da página, não o
+   HTML): faça uma leitura rápida, com tipo de site, seções, menu, contato, e
+   login e pagamento visíveis. Diga que o script não rodou e, em uma frase, o
+   que fica de fora: hospedagem, idiomas, sitemap, dados estruturados, imagem
+   de compartilhamento e as deduções que dependem deles. Na mesma resposta,
+   ofereça a análise mais completa: salvar a página no navegador (Ctrl+S,
+   "Página da Web, somente HTML") e anexar o `.html`. Avise que a hospedagem
+   costuma continuar de fora, porque aparece nos cabeçalhos do servidor, que o
+   arquivo não traz. Não reconstrua o HTML a partir do texto para rodar o
+   `analyze`. Se a pessoa preferir não anexar, siga com a leitura rápida.
+3. **Nenhum dos dois:** diga isso em uma frase e ofereça duas saídas: salvar a
+   página do mesmo jeito e anexar o `.html`, ou seguir pela entrevista.
+
+Quando o `.html` chegar e você souber o link, acrescente `--url "<link>"` ao
+`analyze`.
+
 Sem Node, leia o HTML você mesmo e diga que a leitura completa, com os
 cabeçalhos do servidor, precisa do plugin no Claude Code.
 
-Com o relatório, responda em 3 partes:
+Com o relatório (ou a leitura rápida), responda em 3 partes:
 
 1. **O que é este site:** tipo de site, seções (pelos títulos) e tecnologias
    detectadas, cada uma com a prova curta. Mostre os `warnings` com suas
@@ -78,7 +97,10 @@ Com o relatório, responda em 3 partes:
 
 Antes do plano, pergunte só o que o relatório não responde e muda a stack:
 CNPJ, orçamento e experiência (perguntas 6, 7 e 8 da entrevista), uma de cada
-vez. Se a mensagem já trouxer essas respostas, não pergunte.
+vez. Se a mensagem já trouxer essas respostas, não pergunte. Pergunte e espere
+a resposta: o padrão só vale quando a pessoa não souber ou não quiser responder.
+Estar no Claude Code não responde nada: não prova experiência nem que a pessoa
+já paga o Claude.
 
 ## 3. Uma área
 

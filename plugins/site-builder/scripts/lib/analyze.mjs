@@ -1,10 +1,10 @@
 // Junta o HTML e os cabeçalhos num relatório para a skill: o que a página é,
 // as tecnologias visíveis e a prova de cada uma. Não guarda o HTML inteiro.
 import { parseHtml } from "./html.mjs";
-import { deduce, detect } from "./detect.mjs";
+import { deduce, detect, pixMention } from "./detect.mjs";
 
 export const TOOL = "site-builder";
-export const TOOL_VERSION = "0.2.0";
+export const TOOL_VERSION = "0.3.0";
 
 /**
  * @param {{ html: string, headers?: Record<string,string>, url?: string|null, status?: number|null,
@@ -32,6 +32,10 @@ export function analyzePage(input) {
   if (isHtml && page.text.length < 200 && page.headings.length === 0 && page.scripts.some((script) => script.src)) {
     warnings.push("Very little text in the HTML: the page is probably built in the browser by JavaScript, so sections and links may be missing from this read.");
   }
+  const pix = pixMention(page);
+  if (pix && !detections.payment.length) {
+    warnings.push(`Pix is only mentioned in the text ("${pix}"); no cart or payment service was seen, so this alone does not show that the site takes payments.`);
+  }
   if (!detections.hosting.length) warnings.push("Hosting not identified from the headers.");
 
   return {
@@ -51,7 +55,7 @@ export function analyzePage(input) {
       description: page.description,
       language: page.language,
       generator: page.generator,
-      headings: page.headings,
+      headings: page.headings.map(({ level, text }) => ({ level, text })),
       counts: {
         links: page.links.length,
         internalLinks: countInternal(page.links, input.url),

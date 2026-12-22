@@ -38,4 +38,4 @@ O relatório sai com `source: "browser"` e um aviso de que o HTML foi lido depoi
 
 No navegador, faça só isso: não clique, não preencha formulários e não abra outras páginas.
 
-Se o plano B também falhar, diga isso em uma frase e ofereça duas saídas: salvar a página no navegador (Ctrl+S, "Página da Web, somente HTML") e passar o `.html`, ou seguir pela entrevista.
+Se o plano B também falhar, diga isso em uma frase e siga a lista da seção 2 do SKILL.md a partir do item 2 (leitor de páginas).
