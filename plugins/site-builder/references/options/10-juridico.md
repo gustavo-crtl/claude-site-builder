@@ -54,7 +54,7 @@ Itens que o plano deve marcar conforme o tipo de site. Cada item cita a lei ou o
 
 ### Atendimento e resumo do contrato
 - **Vale para:** todo site que vende.
-- **O que fazer:** mostrar um resumo do contrato antes da compra, confirmar o pedido na hora, manter um canal de atendimento eletrônico e responder em até 5 dias; permitir cancelar pelo mesmo meio.
+- **O que fazer:** mostrar um resumo do contrato antes da compra, confirmar o pedido na hora, manter um canal de atendimento eletrônico, que também sirva para suspender ou cancelar o contrato, e responder em até 5 dias.
 - **Fonte:** https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/decreto/d7962.htm
 - **Base:** Decreto 7.962/2013, art. 4, incisos I a VII.
 - **Conferido em:** 2026-12-14
